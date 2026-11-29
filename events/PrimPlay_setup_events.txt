@@ -26,50 +26,6 @@ country_event = {
 		days = 360
 	}
 	### Civic Effects ###
-		# Here Be Dragons
-		if = {
-			limit = { 
-				OR = {
-					has_civic = PrimPlayer_civic_here_be_dragons
-					has_civic = civic_here_be_dragons
-				}
-			}
-			country_event = { id = aquatics.100 }
-		}
-		# Ocean Paradise
-		#if = {
-		#	limit = {
-		#		OR  = {
-		#			has_origin = origin_ocean_paradise
-		#			has_origin = origin_ocean_machines
-		#		}
-		#	}
-		#	country_event = { id = aquatics.1000 }	#Spawns Ice Asteroids & Frozen Worlds in neighbor systems
-		#}
-		# Spawn Payback & Broken Shackles for The Obelisk civic
-		if = {
-			limit = {
-				OR = {
-					has_civic = PrimPlayer_civic_the_obelisk
-					has_civic = civic_the_obelisk
-				}
-			}
-			country_event = { id = primitive_origin.110 days = 1 }	# Spawns MSI Cloaked Observation Post	#Requires First Contact DLC
-			country_event = { id = primitive_origin.112 days = 1 }	# Spawn Broken Shackles
-			country_event = { id = primitive_origin.113 days = 1 } 	# Spawn Payback
-		}
-		# Spawn Fallen Empire for Scion civic
-		if = {
-			limit = {
-				OR = {
-					has_civic = PrimPlayer_civic_scion_materialist
-					has_civic = PrimPlayer_civic_scion_spiritualist
-					has_civic = civic_scion_materialist
-					has_civic = civic_scion_spiritualist
-				}
-			}
-			country_event = { id = origin.5 days = 1 }	# Set Up
-		}
 		# Shattered Ring
 		if = {
 			limit = { 
@@ -78,6 +34,7 @@ country_event = {
 					has_civic = civic_shattered_ring
 				}
 			}
+			set_country_flag = pc_shattered_ring_habitable_primitives_not_discovered
 			capital_scope = {
 				solar_system = {
 					set_asteroid_belt = {
@@ -109,15 +66,29 @@ country_event = {
 							set_name = random
 							add_modifier = { modifier = primitive_ring_world_planet_modifier }
 							add_modifier = { modifier = irradiated_wasteland }
-							
+							set_carrier_flag = prescripted_ideal	#Cog Note - enables is_preftl_but_not_special scripted trigger
+							create_species = {
+								name = random
+								class = random_pre_ftl
+								portrait = random
+								homeworld = PREV
+								sapient = yes
+								namelist = random
+								traits = {
+									trait = trait_pc_ringworld_habitable_preference
+								}
+								effect = {
+									save_event_target_as = Primitive_home_planet_pop
+								}
+							}
 							create_country = {
 								name = random
 								authority = random
 								day_zero_contact = no
-								species = random
+								species = event_target:Primitive_home_planet_pop
 								origin = origin_default
 								flag = random
-								type = default
+								type = PrimPlayer_temp_country
 							}
 							hidden_effect = {
 								create_colony = {
@@ -129,6 +100,7 @@ country_event = {
 									category = civilian
 									size = 2500
 								}
+								set_capital = yes
 								last_created_country = { 
 									#add_tech_progress_situation = yes
 									set_country_type = primitive
@@ -156,6 +128,7 @@ country_event = {
 									}
 								}
 							}
+							set_surveyed = { surveyed = no surveyor = root }
 						}
 					}
 					spawn_planet = {
@@ -206,7 +179,7 @@ country_event = {
 									}
 									destroy_colony = yes
 									change_pc = pc_toxic
-									set_planet_size = 9
+									set_planet_size = 12
 								}
 							}
 							set_capital = yes
@@ -306,15 +279,29 @@ country_event = {
 							set_name = random
 							add_modifier = { modifier = primitive_ring_world_planet_modifier }
 							add_modifier = { modifier = irradiated_wasteland }
-							
+							set_carrier_flag = prescripted_ideal	#Cog Note - enables is_preftl_but_not_special scripted trigger
+							create_species = {
+								name = random
+								class = random_pre_ftl
+								portrait = random
+								homeworld = PREV
+								sapient = yes
+								namelist = random
+								traits = {
+									trait = trait_pc_ringworld_habitable_preference
+								}
+								effect = {
+									save_event_target_as = Primitive_home_planet_pop
+								}
+							}
 							create_country = {
 								name = random
 								authority = random
 								day_zero_contact = no
-								species = random
+								species = event_target:Primitive_home_planet_pop
 								origin = origin_default
 								flag = random
-								type = default
+								type = PrimPlayer_temp_country
 							}
 							hidden_effect = {
 								create_colony = {
@@ -326,6 +313,7 @@ country_event = {
 									category = civilian
 									size = 2500
 								}
+								set_capital = yes
 								last_created_country = { 
 									#add_tech_progress_situation = yes
 									set_country_type = primitive
@@ -353,6 +341,7 @@ country_event = {
 									}
 								}
 							}
+							set_surveyed = { surveyed = no surveyor = root }
 						}
 					}
 					spawn_planet = {
@@ -362,8 +351,60 @@ country_event = {
 						orbit_distance_offset = 45
 						location = this
 					}
+					#Remove planet is broken in vanilla, otherwise I would reshape system.
+					every_system_planet = {
+						limit = { 
+							is_planet_class = pc_molten
+						}
+						set_planet_size = 1
+						change_pc = pc_junk
+					}
 				}
 			}
+		}
+		# Here Be Dragons
+		if = {
+			limit = { 
+				OR = {
+					has_civic = PrimPlayer_civic_here_be_dragons
+					has_civic = civic_here_be_dragons
+				}
+			}
+			country_event = { id = aquatics.100 }
+		}
+		# Ocean Paradise
+		#if = {
+		#	limit = {
+		#		OR  = {
+		#			has_origin = origin_ocean_paradise
+		#			has_origin = origin_ocean_machines
+		#		}
+		#	}
+		#	country_event = { id = aquatics.1000 }	#Spawns Ice Asteroids & Frozen Worlds in neighbor systems
+		#}
+		# Spawn Payback & Broken Shackles for The Obelisk civic
+		if = {
+			limit = {
+				OR = {
+					has_civic = PrimPlayer_civic_the_obelisk
+					has_civic = civic_the_obelisk
+				}
+			}
+			country_event = { id = primitive_origin.110 days = 1 }	# Spawns MSI Cloaked Observation Post	#Requires First Contact DLC
+			country_event = { id = primitive_origin.112 days = 1 }	# Spawn Broken Shackles
+			country_event = { id = primitive_origin.113 days = 1 } 	# Spawn Payback
+		}
+		# Spawn Fallen Empire for Scion civic
+		if = {
+			limit = {
+				OR = {
+					has_civic = PrimPlayer_civic_scion_materialist
+					has_civic = PrimPlayer_civic_scion_spiritualist
+					has_civic = civic_scion_materialist
+					has_civic = civic_scion_spiritualist
+				}
+			}
+			country_event = { id = origin.5 days = 1 }	# Set Up
 		}
 	### Set Up Fanatic Nations###
 		if = {
@@ -2753,6 +2794,12 @@ country_event = {
 				}
 				else = {
 					add_district = district_ark_generator
+					#treasure_planet_flags reduce total jobs from deposit by 100. Deposit has 500 max
+					add_deposit = d_treasure_planet_arkship 
+					set_carrier_flag = treasure_planet_flag_4
+					set_carrier_flag = treasure_planet_flag_3
+					set_carrier_flag = treasure_planet_flag_2
+					set_carrier_flag = treasure_planet_flag_1
 				}
 			}
 			if = {
@@ -2806,6 +2853,12 @@ country_event = {
 				}
 				else = {
 					add_district = district_ark_generator
+					#treasure_planet_flags reduce total jobs from deposit by 100. Deposit has 500 max
+					add_deposit = d_treasure_planet_arkship 
+					set_carrier_flag = treasure_planet_flag_4
+					set_carrier_flag = treasure_planet_flag_3
+					set_carrier_flag = treasure_planet_flag_2
+					set_carrier_flag = treasure_planet_flag_1
 				}
 			}
 			if = {
@@ -2862,6 +2915,12 @@ country_event = {
 				}
 				else = {
 					add_district = district_ark_generator
+					#treasure_planet_flags reduce total jobs from deposit by 100. Deposit has 500 max
+					add_deposit = d_treasure_planet_arkship 
+					set_carrier_flag = treasure_planet_flag_4
+					set_carrier_flag = treasure_planet_flag_3
+					set_carrier_flag = treasure_planet_flag_2
+					set_carrier_flag = treasure_planet_flag_1
 				}
 			}
 			if = {
@@ -2909,6 +2968,17 @@ country_event = {
 						}
 					}
 					else = { add_district = district_farming  }
+				}
+			}
+			#treasure_planet_flags reduce total jobs from deposit by 100. Deposit has 500 max
+			solar_system = {
+				every_system_planet = {	
+					limit = { has_primitive_artificial_planet_modifier = yes }
+					add_deposit = d_treasure_planet #Arkships are not planets
+					set_carrier_flag = treasure_planet_flag_4
+					set_carrier_flag = treasure_planet_flag_3
+					set_carrier_flag = treasure_planet_flag_2
+					set_carrier_flag = treasure_planet_flag_1
 				}
 			}
 			### Building Set Up###

@@ -880,6 +880,12 @@ ship_event = {
 					is_planet_class = pc_toxic
 					is_planet_class = pc_frozen
 					is_planet_class = pc_nuked
+					
+					is_planet_class = pc_ringworld_seam 
+					is_planet_class = pc_ringworld_tech
+					is_planet_class = pc_shattered_ring_habitable
+					is_planet_class = pc_ringworld_tech_damaged
+					is_planet_class = pc_ringworld_seam_damaged
 				}
 			}
 		} 	
@@ -902,7 +908,10 @@ ship_event = {
 	desc = {
 		trigger = { 
 			FROM = { 
-				has_carrier_flag = PrimPlayer_asteroid_N01_6_3942_junkyard
+				OR = {
+					has_carrier_flag = PrimPlayer_asteroid_N01_6_3942_junkyard
+					is_planet_class = pc_junk
+				}
 			}
 		}
 		text = "anomaly.30.desc"
@@ -1019,6 +1028,51 @@ ship_event = {
 			FROM = { is_planet_class = pc_nuked } 
 		}
 		text = "random_primitive_events.2.desc.nuked_planet"
+	}
+	
+	desc = {
+		trigger = { 
+			NOT = { OWNER = { has_country_flag = pc_shattered_ring_habitable_primitives_not_discovered } }
+			FROM = { 
+				OR = {
+					is_planet_class = pc_ringworld_tech 
+					is_planet_class = pc_shattered_ring_habitable 
+				}
+			}
+		}
+		text = "random_primitive_events.2.desc.pc_ringworld_tech"
+	}
+	
+	desc = {
+		trigger = { 
+			OWNER = { has_country_flag = pc_shattered_ring_habitable_primitives_not_discovered }
+			FROM = { 
+				OR = {
+					is_planet_class = pc_ringworld_seam
+					is_planet_class = pc_ringworld_tech 
+					is_planet_class = pc_shattered_ring_habitable 
+				}
+			}
+		}
+		text = "random_primitive_events.2.desc.pc_shattered_ring_habitable"
+	}
+	
+	desc = {	
+		trigger = { 
+			FROM = { 
+				OR = {
+					is_planet_class = pc_ringworld_seam
+					is_planet_class = pc_ringworld_tech 
+					is_planet_class = pc_shattered_ring_habitable 
+				}
+			} 
+		}
+		text = "random_primitive_events.2.desc.pc_ringworld_tech_damaged"
+	}
+	
+	desc = {	
+		trigger = { FROM = { has_carrier_flag = interloper } }
+		text = "random_primitive_events.2.desc.interloper"
 	}
 	
 	trigger = { 
@@ -1326,6 +1380,7 @@ ship_event = {
 				modifier = "junkyard"
 				days = -1
 			}
+			change_pc = pc_junk
 			if = { 
 				limit = { has_ancrel = yes }
 				create_archaeological_site = site_robot_debris
@@ -1340,6 +1395,35 @@ ship_event = {
 					clear_deposits = yes
 				}
 				remove_carrier_flag = PrimPlayer_asteroid_N01_6_3942_junkyard
+			}
+			owner = { country_event = { id = story.5 days = 15 } }
+		}
+		FROM = {
+			add_deposit = d_minerals_3
+		}
+		owner = {
+			pop_lcluster_event = yes
+		}
+	}
+	
+	### Junkyard Planet
+	option = {
+		name = anomaly.30.a
+		trigger = { FROM = { is_planet_class = pc_junk } }
+		FROM = {
+			add_modifier = {
+				modifier = "junkyard"
+				days = -1
+			}
+		}
+		hidden_effect = {
+			from = {
+				if = {
+					limit = {
+						NOT = { has_deposit_for = shipclass_mining_station }
+					}
+					clear_deposits = yes
+				}
 			}
 			owner = { country_event = { id = story.5 days = 15 } }
 		}
@@ -1761,6 +1845,147 @@ ship_event = {
 		}
 		owner = {
 			add_resource = { unity = 100 }
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = @tier1researchreward
+				min = @tier1researchmin
+				max = @tier1researchmax
+			}
+		}
+	}
+	
+	option = {
+		name = "random_primitive_events.2.option.pc_shattered_ring_habitable.contact"	
+		trigger = { 
+			owner = { has_country_flag = pc_shattered_ring_habitable_primitives_not_discovered }
+			FROM = { 
+				OR = {
+					is_planet_class = pc_ringworld_seam
+					is_planet_class = pc_ringworld_tech 
+					is_planet_class = pc_shattered_ring_habitable 
+				}
+			}
+		}
+		solar_system = {
+			every_system_planet = {
+				limit = { 
+					is_planet_class = pc_shattered_ring_habitable 
+					has_owner = yes
+					is_colony = yes
+					NOT = { is_owned_by = ROOT }
+				}
+				owner = {
+					add_awareness = 100
+					hidden_effect = {
+						set_country_flag = first_contact_completed@root
+						root = { set_country_flag = first_contact_completed@prev }
+						set_faction_hostility = { target = root set_hostile = no set_neutral = yes set_friendly = no }
+						ROOT = {
+							add_intel = {
+								amount = 100
+								who = PREV
+							}
+						}
+					}
+				}
+				add_modifier = {
+					modifier = culture_shock_diplomacy
+					years = 50
+				}
+			}
+		}
+		owner = {
+			hidden_effect = { remove_country_flag = pc_shattered_ring_habitable_primitives_not_discovered }
+			add_monthly_resource_mult = {
+				resource = engineering_research
+				value = @tier1researchreward
+				min = @tier1researchmin
+				max = @tier1researchmax
+			}
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = @tier1researchreward
+				min = @tier1researchmin
+				max = @tier1researchmax
+			}
+		}
+	}
+	option = {
+		name = "random_primitive_events.2.option.pc_shattered_ring_habitable.hide"	
+		trigger = { 
+			owner = { has_country_flag = pc_shattered_ring_habitable_primitives_not_discovered }
+			FROM = { 
+				OR = {
+					is_planet_class = pc_ringworld_seam
+					is_planet_class = pc_ringworld_tech 
+					is_planet_class = pc_shattered_ring_habitable 
+				}
+			}
+		}
+		owner = {
+			hidden_effect = { remove_country_flag = pc_shattered_ring_habitable_primitives_not_discovered }
+			add_monthly_resource_mult = {
+				resource = engineering_research
+				value = @tier1researchreward
+				min = @tier1researchmin
+				max = @tier1researchmax
+			}
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = @tier1researchreward
+				min = @tier1researchmin
+				max = @tier1researchmax
+			}
+		}
+	}
+	
+	option = {
+		name = "random_primitive_events.2.option.pc_ringworld_tech"	
+		trigger = { 
+			owner = { NOT = { has_country_flag = pc_shattered_ring_habitable_primitives_not_discovered } }
+			FROM = { 
+				OR = {
+					is_planet_class = pc_ringworld_tech 
+					is_planet_class = pc_shattered_ring_habitable 
+				}
+			}
+		}
+		owner = {
+			add_monthly_resource_mult = {
+				resource = engineering_research
+				value = @tier1researchreward
+				min = @tier1researchmin
+				max = @tier1researchmax
+			}
+		}
+	}
+	
+	option = {
+		name = "random_primitive_events.2.option.pc_ringworld_tech_damaged"	
+		trigger = { 
+			FROM = { 
+				OR = {
+					is_planet_class = pc_ringworld_tech_damaged 
+					is_planet_class = pc_ringworld_seam_damaged 
+				}
+			}
+		}
+		owner = {
+			add_monthly_resource_mult = {
+				resource = engineering_research
+				value = @tier1researchreward
+				min = @tier1researchmin
+				max = @tier1researchmax
+			}
+		}
+	}
+	
+	option = {
+		name = "random_primitive_events.2.option.interloper"	
+		trigger = { 
+			FROM = { has_carrier_flag = interloper }
+		}
+		owner = {
 			add_monthly_resource_mult = {
 				resource = society_research
 				value = @tier1researchreward
