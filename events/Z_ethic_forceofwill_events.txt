@@ -1,0 +1,276 @@
+########################
+# Force of Will Events #
+########################
+
+namespace = forceofwill
+
+#####################################
+# Misc (0 - 99)
+#####################################
+
+
+#Path of the self - Bonus pool roll tier 1 or tier 2
+country_event = {
+	id = forceofwill.220
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_list = {
+			# Tier 1 Negative trait removal
+			13 = {
+				random_owned_leader = {
+					limit = { has_trait = any_negative }
+					leader_event = { id = forceofwill.225 }
+				}
+				modifier = {
+					factor = 0
+					NOT = {
+						any_owned_leader = { has_trait = any_negative }
+					}
+				}
+			}
+			# Tier 1 Add Positive Trait
+			13 = {
+				random_owned_leader = {
+					leader_event = { id = forceofwill.230 }
+				}
+			}
+			# Roll Tier 2
+			75 = {
+				random_list = {
+					# Leader Enlightenment
+					25 = {
+						country_event = { id = forceofwill.235 }
+					}
+					# Planetary Ascension
+					25 = {
+						random_owned_planet = {
+							carrier_event = { id = forceofwill.240 }
+						}
+					}
+					# Miracle Child
+					25 = {
+						country_event = { id = forceofwill.245 }
+						modifier = {
+							factor = 0
+							OR = {
+								has_origin = origin_golden_generation
+								has_civic = PrimPlayer_civic_golden_generation
+								has_civic = civic_golden_generation
+								has_country_flag = spirit_cultivation_miracle_child
+							}
+						}
+					}
+					# Holy Symbol
+					25 = {
+						country_event = { id = forceofwill.250 }
+						modifier = {
+							factor = 0
+							OR = {
+								has_grand_archive_dlc = no
+								has_country_flag = spirit_cultivation_holy_symbol
+							}
+						}
+					}
+				}
+				modifier = {
+					factor = 0
+					check_variable = { which = spirit_cultivation_count value <= 5 } # Condition for accessing Tier 2 Bonuses
+				}
+			}
+		}
+	}
+}
+
+
+# Flags a bigger fleet being fought by GG leader
+country_event = {
+	id = forceofwill.9005
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_origin = origin_golden_generation
+			has_civic = PrimPlayer_civic_golden_generation
+			has_civic = civic_golden_generation
+		}
+		NOT = { has_country_flag = achievement_defeat_larger_fleet_gg_commander }
+		fromfrom = {
+			leader? = {
+				has_leader_flag = leader_golden_generation
+			}
+		}
+		fromfromfrom = {
+			fleet_power > root.fromfrom.trigger:fleet_power
+		}
+	}
+
+	immediate = {
+		fromfromfrom = {
+			set_fleet_flag = larger_fleet_fought_gg@root
+		}
+	}
+}
+
+# GG leader won against flagged fleet
+country_event = {
+	id = forceofwill.9006
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		NOT = { has_country_flag = achievement_defeat_larger_fleet_gg_commander }
+		OR = {
+			has_origin = origin_golden_generation
+			has_civic = PrimPlayer_civic_golden_generation
+			has_civic = civic_golden_generation
+		}
+		fromfrom = {
+			leader? = {
+				has_leader_flag = leader_golden_generation
+			}
+		}
+	}
+
+	immediate = {
+		fromfromfrom = {
+			if = {
+				limit = {
+					has_fleet_flag = larger_fleet_fought_gg@root
+				}
+				root = {
+					set_country_flag = achievement_defeat_larger_fleet_gg_commander
+				}
+				root.fromfrom = {
+					every_combatant_fleet = {
+						limit = {
+							has_fleet_flag = larger_fleet_fought_gg@root
+						}
+						remove_fleet_flag = larger_fleet_fought_gg@root
+					}
+				}
+			}
+		}
+	}
+}
+
+# Remove fleets flags GG leader lost
+country_event = {
+	id = forceofwill.9007
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_origin = origin_golden_generation
+			has_civic = PrimPlayer_civic_golden_generation
+			has_civic = civic_golden_generation
+		}
+		fromfrom = {
+			leader? = {
+				has_leader_flag = leader_golden_generation
+			}
+		}
+	}
+
+	immediate = {
+		fromfrom = {
+			every_combatant_fleet = {
+				limit = {
+					has_fleet_flag = larger_fleet_fought_gg@root
+				}
+				remove_fleet_flag = larger_fleet_fought_gg@root
+			}
+		}
+	}
+}
+
+# Remove fleets flags GG leader lost (fleet event)
+fleet_event = {
+	id = forceofwill.9008
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		owner? = {
+			OR = {
+				has_origin = origin_golden_generation
+				has_civic = PrimPlayer_civic_golden_generation
+				has_civic = civic_golden_generation
+			}
+		}
+		leader? = {
+			has_leader_flag = leader_golden_generation
+		}
+	}
+
+	immediate = {
+		every_combatant_fleet = {
+			limit = {
+				has_fleet_flag = larger_fleet_fought_gg@root.owner
+			}
+			remove_fleet_flag = larger_fleet_fought_gg@root.owner
+		}
+	}
+}
+
+country_event = {
+	id = forceofwill.9009
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_origin = origin_golden_generation
+			has_civic = PrimPlayer_civic_golden_generation
+			has_civic = civic_golden_generation
+		}
+		from? = {
+			has_leader_flag = leader_golden_generation
+		}
+	}
+
+	immediate = {
+		from = {
+			fleet? = {
+				every_combatant_fleet = {
+					limit = {
+						has_fleet_flag = larger_fleet_fought_gg@root
+					}
+					remove_fleet_flag = larger_fleet_fought_gg@root
+				}
+			}
+		}
+	}
+}
+
+leader_event = {
+	id = forceofwill.9010
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		owner = { 
+			OR = {
+				has_origin = origin_golden_generation
+				has_civic = PrimPlayer_civic_golden_generation
+				has_civic = civic_golden_generation
+			}
+		}
+		has_leader_flag = leader_golden_generation
+	}
+
+	immediate = {
+		fleet? = {
+			every_combatant_fleet = {
+				limit = {
+					has_fleet_flag = larger_fleet_fought_gg@root.owner
+				}
+				remove_fleet_flag = larger_fleet_fought_gg@root.owner
+			}
+		}
+	}
+}
+

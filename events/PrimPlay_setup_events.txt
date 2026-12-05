@@ -26,7 +26,7 @@ country_event = {
 		days = 360
 	}
 	### Civic Effects ###
-		# Shattered Ring
+		# Ancient Shattered Ring
 		if = {
 			limit = { 
 				OR = {
@@ -67,25 +67,25 @@ country_event = {
 							add_modifier = { modifier = primitive_ring_world_planet_modifier }
 							add_modifier = { modifier = irradiated_wasteland }
 							set_carrier_flag = prescripted_ideal	#Cog Note - enables is_preftl_but_not_special scripted trigger
-							create_species = {
-								name = random
-								class = random_pre_ftl
-								portrait = random
-								homeworld = PREV
-								sapient = yes
-								namelist = random
-								traits = {
-									trait = trait_pc_ringworld_habitable_preference
-								}
-								effect = {
-									save_event_target_as = Primitive_home_planet_pop
-								}
-							}
+							#create_species = {
+							#	name = root.species
+							#	class = random_pre_ftl
+							#	portrait = random
+							#	homeworld = root.capital_scope
+							#	sapient = yes
+							#	namelist = random
+							#	traits = {
+							#		trait = trait_pc_ringworld_habitable_preference
+							#	}
+							#	effect = {
+							#		save_event_target_as = Primitive_home_planet_pop
+							#	}
+							#}
 							create_country = {
 								name = random
 								authority = random
 								day_zero_contact = no
-								species = event_target:Primitive_home_planet_pop
+								species = root
 								origin = origin_default
 								flag = random
 								type = PrimPlayer_temp_country
@@ -280,25 +280,25 @@ country_event = {
 							add_modifier = { modifier = primitive_ring_world_planet_modifier }
 							add_modifier = { modifier = irradiated_wasteland }
 							set_carrier_flag = prescripted_ideal	#Cog Note - enables is_preftl_but_not_special scripted trigger
-							create_species = {
-								name = random
-								class = random_pre_ftl
-								portrait = random
-								homeworld = PREV
-								sapient = yes
-								namelist = random
-								traits = {
-									trait = trait_pc_ringworld_habitable_preference
-								}
-								effect = {
-									save_event_target_as = Primitive_home_planet_pop
-								}
-							}
+							#create_species = {
+							#	name = root.species
+							#	class = random_pre_ftl
+							#	portrait = random
+							#	homeworld = root.capital_scope
+							#	sapient = yes
+							#	namelist = random
+							#	traits = {
+							#		trait = trait_pc_ringworld_habitable_preference
+							#	}
+							#	effect = {
+							#		save_event_target_as = Primitive_home_planet_pop
+							#	}
+							#}
 							create_country = {
 								name = random
 								authority = random
 								day_zero_contact = no
-								species = event_target:Primitive_home_planet_pop
+								species = root
 								origin = origin_default
 								flag = random
 								type = PrimPlayer_temp_country
@@ -361,6 +361,16 @@ country_event = {
 					}
 				}
 			}
+		}
+		# Golden Generation
+		if = {
+			limit = { 
+				OR = {
+					has_civic = PrimPlayer_civic_golden_generation
+					has_civic = civic_golden_generation
+				}
+			}
+			set_country_flag = requires_ideologies #vanilla gives this flag as part of the origin, but civics can't give gives
 		}
 		# Here Be Dragons
 		if = {
@@ -2751,7 +2761,23 @@ country_event = {
 			#### District Set Up###
 			remove_all_districts = yes					# Remove district buildings
 			add_deposit = d_PrimPlayer_nation_deposit	# Add Special Empire Deposit
-
+			if = {
+				limit = {
+					owner? = {
+						OR = { 
+							has_civic = PrimPlayer_civic_golden_generation 
+							has_civic = civic_golden_generation 
+						}
+					}
+				}
+				owner = { 
+					if = { 
+						limit = { NOT = { has_technology = tech_primitive_universities } }
+						give_technology = { tech = tech_primitive_universities message = yes }	#They have universities
+					}
+				}
+				add_building = building_golden_academy
+			}
 			if = {
 				limit = { owner = { has_origin = origin_primitive_player_industrial_age } }
 				if = {
