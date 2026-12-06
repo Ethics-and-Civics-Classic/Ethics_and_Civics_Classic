@@ -22,12 +22,24 @@ building_local_union_headquaters = {
 
 	potential = {
 		has_branch_office = yes
-		branch_office_owner = { is_worker_coop_empire = yes }
+		branch_office_owner = { 
+			if = {
+				limit = { OR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+				has_civic = civic_worker_coop 
+			}
+			else = { is_worker_coop_empire = yes }
+		}
 	}
 
 	destroy_trigger = {
 		exists = owner
-		branch_office_owner = { is_worker_coop_empire = no }
+		branch_office_owner = { 
+			if = {
+				limit = { OR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+				NOT = { has_civic = civic_worker_coop }
+			}
+			else = { is_worker_coop_empire = no }
+		}
 	}
 	
 	triggered_planet_modifier = {
@@ -50,7 +62,24 @@ building_local_union_headquaters = {
 		#mult = value:councilor_level|TYPE|councilor_worker_coop|	#Was not working for some reason
 	}
 
-	planet_modifier = {
+	triggered_planet_modifier = {
+		potential = {
+			exists = owner
+			branch_office_owner = { OR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+		}
+		pop_ethic_egalitarian_attraction_mult = 0.30
+		pop_ethic_socialism_attraction_mult = 0.30
+		planet_civilians_physics_research_produces_add = 0.05
+		planet_civilians_society_research_produces_add = 0.05
+		planet_civilians_engineering_research_produces_add = 0.05
+		planet_civilians_consumer_goods_upkeep_add = 0.10
+		branch_office_value_mult = -0.50
+	}
+	triggered_planet_modifier = {
+		potential = {
+			exists = owner
+			branch_office_owner = { NOR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+		}
 		pop_ethic_egalitarian_attraction_mult = 0.30
 		pop_ethic_socialism_attraction_mult = 0.30
 		planet_civilians_physics_research_produces_add = 0.5
@@ -70,19 +99,38 @@ building_local_union_headquaters = {
 			NOMADIC_COST_MULT = @nomadic_minerals_to_strategic_ratio
 		}
 		cost = {
+			trigger = {
+				exists = owner
+				branch_office_owner = { OR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+			}
+			minerals = -500
+		}
+		cost = {
+			trigger = {
+				exists = owner
+				branch_office_owner = { NOR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+			}
 			influence = 50
 		}
 		produces = {
+			trigger = {
+				exists = owner
+				branch_office_owner = { NOR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+			}
 			unity = 30
 		}
 		upkeep = {
+			trigger = {
+				exists = owner
+				branch_office_owner = { NOR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+			}
 			energy = 5
 			influence = 0.10
 		}
 	}
 
 	ai_weight = {
-		weight = 5
+		weight = 1000
 	}
 
 	#triggered_desc = {
@@ -6145,6 +6193,22 @@ building_corporate_clinics = {
 			}
 		}
 	}
+	potential = {
+		has_branch_office = yes
+		branch_office_owner = { 
+			if = {
+				limit = { OR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+				has_civic = civic_private_healthcare_corporate 
+			}
+			else = { 
+				OR = {
+					has_valid_civic = civic_private_healthcare_corporate
+					has_valid_civic = civic_corporate_toxic_baths
+					has_valid_civic = civic_corporate_toxic_baths_individual_machine
+				}
+			}
+		}
+	}
 
 	on_built = {
 		planet = {
@@ -6292,6 +6356,17 @@ building_corporate_clinics = {
 			NOMADIC_COST_MULT = @nomadic_minerals_to_strategic_ratio
 		}
 		cost = {
+			trigger = {
+				exists = owner
+				branch_office_owner = { OR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+			}
+			minerals = -800
+		}
+		cost = {
+			trigger = {
+				exists = owner
+				branch_office_owner = { NOR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+			}
 			influence = 25
 		}
 		produces = {
@@ -6300,6 +6375,10 @@ building_corporate_clinics = {
 			mult = value:branch_office_value_for_buildings
 		}
 		upkeep = {
+			trigger = {
+				exists = owner
+				branch_office_owner = { NOR = { is_country_type = PrimPlayer_ethic_fanatic_nation is_country_type = PrimPlayer_ethic_fanatic_nation_nomadic } }
+			}
 			consumer_goods = 1
 		}
 	}
@@ -6312,7 +6391,7 @@ building_corporate_clinics = {
 	}
 
 	ai_weight = {
-		weight = 120
+		weight = 1000
 	}
 }
 
