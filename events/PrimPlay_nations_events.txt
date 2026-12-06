@@ -20928,6 +20928,24 @@ country_event = {
 			country_event = { id = nations.21280 }
 		}
 	}
+	
+	# Open Branch Office
+	option = {
+		name = "nations.22202.open_branch_office"
+		#custom_tooltip = nations.22202.open_branch_office.tooltip
+		allow = {
+			custom_tooltip = {
+				fail_text = nations.22202.open_branch_office.tooltip.a
+				any_country = {
+					has_country_flag = ethic_fanatic_socialism_nation@root
+					has_commercial_pact = root
+				}
+			}
+		}
+		hidden_effect = {
+			country_event = { id = nations.21202 }
+		}
+	}
 
 	# Cease dialog
 	option = {
@@ -21368,6 +21386,105 @@ country_event = {
 			add_trust = {
 				who = root
 				amount = -100
+			}
+		}
+	}
+}
+
+##########################
+# Megacorp Branch Office #
+##########################
+#Establish Branch
+country_event = {
+	id = nations.21202
+	is_triggered_only = yes
+	hide_window = yes
+	
+	#trigger = { 
+	#	any_country = {
+	#		has_country_flag = ethic_fanatic_socialism_nation@root
+	#		has_commercial_pact = root
+	#	}
+	#}
+	
+	immediate = { 
+		random_country = {
+			limit = { has_country_flag = ethic_fanatic_socialism_nation@root }
+			root.owner = { 
+				country_event = { id = nations.90003 scopes = { from = PREV } }
+			}
+		}
+	}
+	
+}
+#Establish Branch
+country_event = {
+	id = nations.90003
+	title = "nations.90002.branch_office.title"
+	is_triggered_only = yes
+	diplomatic = yes
+	picture_event_data = {
+		portrait = from
+		planet_background = from
+		graphical_culture = from
+		city_level = from
+		room = personality_peaceful_traders_room
+	}
+	location = root.capital_scope
+	
+	desc = {
+		text = "nations.90002.branch_office.desc"
+		trigger = {
+			any_country = {
+				has_country_flag = ethic_fanatic_socialism_nation@root
+				root.capital_scope = { NOT = { has_branch_office = Prev } }
+			}
+		}
+	}
+	
+	desc = {
+		text = "nations.90002.branch_office.desc.established"
+		trigger = {
+			any_country = {
+				has_country_flag = ethic_fanatic_socialism_nation@root
+				root.capital_scope = { has_branch_office = Prev }
+			}
+		}
+	}
+	
+	option = {
+		name = "nations.90002.branch_office.yes"
+		trigger = {
+			any_country = {
+				has_country_flag = ethic_fanatic_socialism_nation@root
+				root.capital_scope = { NOT = { has_branch_office = Prev } }
+			}
+		}
+		custom_tooltip = ethic_fanatic_socialism_nation_pleased
+		hidden_effect = {
+			FROM = { add_opinion_modifier = { modifier = PrimPlayer_opinion_flavors_up who = ROOT } }
+		}
+		from = {
+			root.capital_scope = { establish_branch_office = PREV }
+		}
+	}
+	
+	option = {
+		name = "nations.90002.branch_office.no"
+		trigger = {
+			any_country = {
+				has_country_flag = ethic_fanatic_socialism_nation@root
+				root.capital_scope = { NOT = { has_branch_office = Prev } }
+			}
+		}
+	}
+	
+	option = {
+		name = "nations.90002.branch_office.established"
+		trigger = {
+			any_country = {
+				has_country_flag = ethic_fanatic_socialism_nation@root
+				root.capital_scope = { has_branch_office = Prev }
 			}
 		}
 	}
@@ -23424,7 +23541,7 @@ country_event = {
 				root.capital_scope = { NOT = { has_branch_office = Prev } }
 			}
 		}
-		custom_tooltip = ethic_fanatic_authoritarian_nation_pleased
+		custom_tooltip = ethic_fanatic_capitalism_nation_pleased
 		hidden_effect = {
 			FROM = { add_opinion_modifier = { modifier = PrimPlayer_opinion_flavors_up who = ROOT } }
 		}

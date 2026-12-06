@@ -21,12 +21,12 @@ country_event = {
 		}
 	}
 	immediate = {
-	set_timed_country_flag = {
-		flag = PrimPlayer_ethic_fanatic_nation_chain_event	#This temporarily prevents nation state events from firing
-		days = 360
-	}
-	### Civic Effects ###
-		# Shattered Ring
+		set_timed_country_flag = {
+			flag = PrimPlayer_ethic_fanatic_nation_chain_event	#This temporarily prevents nation state events from firing
+			days = 360
+		}
+		### Civic Effects ###
+		# Ancient Shattered Ring
 		if = {
 			limit = { 
 				OR = {
@@ -67,25 +67,25 @@ country_event = {
 							add_modifier = { modifier = primitive_ring_world_planet_modifier }
 							add_modifier = { modifier = irradiated_wasteland }
 							set_carrier_flag = prescripted_ideal	#Cog Note - enables is_preftl_but_not_special scripted trigger
-							create_species = {
-								name = random
-								class = random_pre_ftl
-								portrait = random
-								homeworld = PREV
-								sapient = yes
-								namelist = random
-								traits = {
-									trait = trait_pc_ringworld_habitable_preference
-								}
-								effect = {
-									save_event_target_as = Primitive_home_planet_pop
-								}
-							}
+							#create_species = {
+							#	name = root.species
+							#	class = random_pre_ftl
+							#	portrait = random
+							#	homeworld = root.capital_scope
+							#	sapient = yes
+							#	namelist = random
+							#	traits = {
+							#		trait = trait_pc_ringworld_habitable_preference
+							#	}
+							#	effect = {
+							#		save_event_target_as = Primitive_home_planet_pop
+							#	}
+							#}
 							create_country = {
 								name = random
 								authority = random
 								day_zero_contact = no
-								species = event_target:Primitive_home_planet_pop
+								species = root
 								origin = origin_default
 								flag = random
 								type = PrimPlayer_temp_country
@@ -280,25 +280,25 @@ country_event = {
 							add_modifier = { modifier = primitive_ring_world_planet_modifier }
 							add_modifier = { modifier = irradiated_wasteland }
 							set_carrier_flag = prescripted_ideal	#Cog Note - enables is_preftl_but_not_special scripted trigger
-							create_species = {
-								name = random
-								class = random_pre_ftl
-								portrait = random
-								homeworld = PREV
-								sapient = yes
-								namelist = random
-								traits = {
-									trait = trait_pc_ringworld_habitable_preference
-								}
-								effect = {
-									save_event_target_as = Primitive_home_planet_pop
-								}
-							}
+							#create_species = {
+							#	name = root.species
+							#	class = random_pre_ftl
+							#	portrait = random
+							#	homeworld = root.capital_scope
+							#	sapient = yes
+							#	namelist = random
+							#	traits = {
+							#		trait = trait_pc_ringworld_habitable_preference
+							#	}
+							#	effect = {
+							#		save_event_target_as = Primitive_home_planet_pop
+							#	}
+							#}
 							create_country = {
 								name = random
 								authority = random
 								day_zero_contact = no
-								species = event_target:Primitive_home_planet_pop
+								species = root
 								origin = origin_default
 								flag = random
 								type = PrimPlayer_temp_country
@@ -361,6 +361,16 @@ country_event = {
 					}
 				}
 			}
+		}
+		# Golden Generation
+		if = {
+			limit = { 
+				OR = {
+					has_civic = PrimPlayer_civic_golden_generation
+					has_civic = civic_golden_generation
+				}
+			}
+			set_country_flag = requires_ideologies #vanilla gives this flag as part of the origin, but civics can't give gives
 		}
 		# Here Be Dragons
 		if = {
@@ -1609,7 +1619,7 @@ country_event = {
 							civic = PrimPlayer_civic_isolationism
 						}
 						species = root.owner_species
-						authority = "auth_democratic"
+						authority = "auth_corporate"
 						flag = {
 							icon = {
 								category="human"
@@ -1634,7 +1644,7 @@ country_event = {
 				#		type = PrimPlayer_ethic_fanatic_nation
 				#		ethos = { ethic = ethic_fanatic_socialism }
 				#		species = root.owner_species
-				#		authority = "auth_oligarchic"
+				#		authority = "auth_democratic"
 				#		flag = {
 				#			icon= {
 				#				category = "special"
@@ -1666,6 +1676,11 @@ country_event = {
 				}
 				last_created_country = {
 					if = {
+						limit = { has_civic = PrimPlayer_civic_nation_state }
+						force_remove_civic = PrimPlayer_civic_nation_state
+						force_add_civic = civic_worker_coop
+					}
+					if = {
 						limit = { has_civic = PrimPlayer_civic_primitive }
 						force_remove_civic = PrimPlayer_civic_primitive
 						force_add_civic = PrimPlayer_civic_socialism
@@ -1675,7 +1690,7 @@ country_event = {
 						force_remove_civic = PrimPlayer_civic_isolationism
 						force_add_civic = PrimPlayer_civic_internationalism
 					}
-					set_policy = { policy = diplomatic_stance option = diplo_stance_cooperative cooldown = yes }
+					set_policy = { policy = diplomatic_stance option = diplo_stance_mercantile cooldown = yes }
 					set_country_flag = ethic_fanatic_socialism_nation@root
 					ethic_fanatic_nation_setup_effect = yes
 				}
@@ -2751,7 +2766,6 @@ country_event = {
 			#### District Set Up###
 			remove_all_districts = yes					# Remove district buildings
 			add_deposit = d_PrimPlayer_nation_deposit	# Add Special Empire Deposit
-
 			if = {
 				limit = { owner = { has_origin = origin_primitive_player_industrial_age } }
 				if = {
@@ -3307,6 +3321,65 @@ country_event = {
 						#district = district_city
 						zone = zone_ark_industrial
 						building = building_primitive_factory
+					}
+				}
+			}
+			if = {
+				limit = {
+					owner? = {
+						OR = { 
+							has_civic = PrimPlayer_civic_golden_generation 
+							has_civic = civic_golden_generation 
+						}
+					}
+				}
+				owner = { 
+					if = { 
+						limit = { NOT = { has_technology = tech_primitive_universities } }
+						give_technology = { tech = tech_primitive_universities message = yes }	#They have universities
+					}
+				}
+				if = {
+					limit = { owner = { is_nomadic = yes } }
+					add_building = {
+						#district = district_city
+						zone = zone_ark_research_unity
+						building = building_golden_academy
+					}
+				}
+				else = { 
+					if = {
+						limit = { is_artificial = yes }
+						if = {
+							limit = { is_ringworld = yes }
+							add_building = {
+								#district = district_city
+								zone = zone_urban
+								building = building_golden_academy
+							}
+						}
+						else_if = {
+							limit = { is_planet_class = pc_habitat }
+							add_building = {
+								#district = district_city
+								zone = zone_urban
+								building = building_golden_academy
+							}
+						}
+						else = {
+							add_building = {
+								#district = district_city
+								zone = zone_urban
+								building = building_golden_academy
+							}
+						}
+					}
+					else = {
+						add_building = {
+							#district = district_city
+							zone = zone_urban
+							building = building_golden_academy
+						}
 					}
 				}
 			}
