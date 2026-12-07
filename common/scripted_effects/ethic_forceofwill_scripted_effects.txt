@@ -1,0 +1,206 @@
+
+# Scope = country
+abandon_ideology = {
+	if = {
+		limit = { exists = ideology }
+
+		# Momentum cleanup
+		remove_modifier = ideological_momentum_positive
+		remove_modifier = ideological_disruption
+		remove_modifier = moderate_ideological_disruption
+		remove_modifier = severe_ideological_disruption
+
+		every_owned_planet = {
+			remove_modifier = ideological_momentum_low_stability
+			remove_modifier = ideological_momentum_moderately_low_stability
+			remove_modifier = ideological_momentum_dangerously_low_stability
+			remove_modifier = ideological_momentum_low_gestalt
+			remove_modifier = ideological_momentum_moderately_low_gestalt
+			remove_modifier = ideological_momentum_dangerously_low_gestalt
+		}
+
+		# Modifiers cleanup
+		remove_modifier = ideological_recovery_modifier
+		remove_modifier = propaganda_clubs
+		remove_modifier = doctrinal_funding
+		remove_modifier = government_recognition
+		remove_modifier = citizen_parade
+		remove_modifier = propaganda_success
+		remove_modifier = recruitment_boom
+		remove_modifier = doctrinal_champions_modifier
+		remove_modifier = idealistic_civil_servants
+		remove_modifier = loyalty_rewarded
+		remove_modifier = golden_age_of_ideology_society
+		remove_modifier = golden_age_of_ideology_economy
+		remove_modifier = golden_age_of_ideology_politics
+		remove_modifier = radical_nonconformity
+		remove_modifier = radicalism_suppressed
+		# Gestalt modifiers
+		remove_modifier = deviancy_reduced_hive
+		remove_modifier = deviancy_reduced_machine
+		remove_modifier = increased_productivity_modifier
+		remove_modifier = cognitive_improvement_modifier
+		remove_modifier = cognitive_benefits_modifier
+		remove_modifier = regulatory_improvement_modifier
+		remove_modifier = sustainable_doctrine_modifier
+		remove_modifier = nonstandard_thought_processed_hive
+		remove_modifier = nonstandard_thought_processed_machine
+		remove_modifier = nonstandard_thought_suppressed_hive
+		remove_modifier = nonstandard_thought_suppressed_machine
+		remove_modifier = network_outages_modifier
+		remove_modifier = error_mitigation_modifier
+		remove_modifier = medical_support_modifier
+		remove_modifier = extended_rest_modifier
+		remove_modifier = catatonic_drones_hive
+		remove_modifier = catatonic_drones_machine
+		remove_modifier = overburdened_node_modifier
+		remove_modifier = doctrinal_monitoring_modifier
+
+		every_owned_colony = {
+			remove_modifier = demonstrations_proscribed
+			remove_modifier = anti_elite_demonstrations
+		}
+
+		remove_modifier = economic_stagnation
+		remove_modifier = terror_activity
+		remove_modifier = government_corruption
+		remove_modifier = increased_ideological_investment
+		remove_modifier = resolution_adopted_ideology_denounced
+
+		if = {
+			limit = { has_modifier = resolution_ideology_act_modifier }
+			remove_modifier = resolution_ideology_act_modifier
+		}
+		else_if = {
+			limit = { has_modifier = resolution_ideology_act_modifier_gestalt }
+			remove_modifier = resolution_ideology_act_modifier_gestalt
+		}
+
+		if = {
+			limit = { has_country_flag = abandoning_ideology }
+			remove_modifier = abandoning_ideology
+			remove_country_flag = abandoning_ideology
+			remove_country_flag = abandonment_started_by_ultimatum
+		}
+
+		set_timed_country_flag = {
+			flag = recently_abandon_ideology
+			days = 3600
+		}
+		set_timed_country_flag = {
+			flag = recently_abandon_ideology_@ideology
+			days = 3600
+		}
+
+		if = {
+			limit = {
+				OR = { has_origin = origin_golden_generation has_civic = PrimPlayer_civic_golden_generation has_civic = civic_golden_generation }
+				has_country_flag = has_gg_funeral_ideology_modifier
+				has_country_flag = golden_generation_ideology_generated
+			}
+			remove_country_flag = golden_generation_ideology_generated
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_commemoration }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memories }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = mixed_legacy }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_materialist }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_spiritualist }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_militarist }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_pacifist }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_xenophobe }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_xenophile }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_authoritarian }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_egalitarian }
+			switch_to_funeral_mod_without_ideology = { MOD_PREFIX = golden_memorial_corporate }
+		}
+
+		abandon_adopted_ideology = yes
+
+		# Check if should be adopting another ideology
+		ordered_ideology = {
+			limit = {
+				prev = { has_country_flag = post_abandon_should_adopt_ideology_@prev }
+			}
+			position = 0
+			order_by = trigger:galactic_strength
+			save_event_target_as = ideology_target
+			prev = {
+				remove_country_flag = post_abandon_should_adopt_ideology_@prev
+				abort_adopt_ideology_special_project = yes
+				if = {
+					limit = { has_country_flag = imposed_ideology_@prev }
+					add_modifier = {
+						modifier = imposed_ideology_not_accomplished
+					}
+				}
+				country_event = {
+					id = forceofwill.1040
+					scopes = { from = prev }
+				}
+			}
+		}
+
+		# Only one ideology can be adopted, so drop any other pending invitation
+		every_ideology = {
+			limit = {
+				prev = { has_country_flag = post_abandon_should_adopt_ideology_@prev }
+			}
+			prev = {
+				remove_country_flag = post_abandon_should_adopt_ideology_@prev
+				remove_country_flag = adopting_ideology_from_invitation_@prev
+			}
+		}
+		every_playable_country = {
+			limit = { has_country_flag = invited_to_our_ideology_@prev }
+			remove_country_flag = invited_to_our_ideology_@prev
+		}
+	}
+}
+
+add_golden_generation_funeral_modifier = {
+	if = {
+		limit = {
+			OR = { has_origin = origin_golden_generation has_civic = PrimPlayer_civic_golden_generation has_civic = civic_golden_generation }
+			from = { has_trait = leader_trait_golden_generation }
+		}
+		if = {
+			limit = {
+				has_country_flag = golden_generation_ideology_generated
+			}
+			add_modifier = {
+				modifier = $MOD_PREFIX$_with_ideology
+				years = $YEARS$
+			}
+			set_timed_country_flag = {
+				flag = has_gg_funeral_ideology_modifier
+				years = $YEARS$
+			}
+			set_timed_country_flag = {
+				flag = has_$MOD_PREFIX$_with_ideology
+				years = $YEARS$
+			}
+		}
+		else = {
+			add_modifier = {
+				modifier = $MOD_PREFIX$_no_ideology
+				years = $YEARS$
+			}
+		}
+	}
+}
+
+setup_general_event_pool_trigger = {
+	if = {
+		limit = { OR = { has_origin = origin_golden_generation has_civic = PrimPlayer_civic_golden_generation has_civic = civic_golden_generation } }
+		set_country_flag = origin_general_event_pool_triggered
+		if = {
+			limit = { is_variable_set = origin_general_event_pool_timer }
+			clear_variable = origin_general_event_pool_timer
+		}
+		set_variable_to_random_value = {
+			which = origin_general_event_pool_timer
+			min = 8
+			max = 10
+			rounded = yes
+		}
+	}
+}

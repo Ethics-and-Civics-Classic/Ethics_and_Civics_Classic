@@ -1,3 +1,32 @@
+ethic_absolute_authoritarian = {
+	cost = 5
+	category = "col"
+	category_value = 0
+
+	use_for_pops = no
+
+	fanatic_variant = ethic_fanatic_authoritarian
+	regular_variant = ethic_authoritarian
+
+	country_modifier = {
+		country_ethic_influence_produces_add = 2.25
+		job_enforcer_per_pop = 0.09
+		ruler_skill_levels = 3
+		add_attunement_the_instrument_of_desire = @ethic_attunement4
+	}
+
+	tags = {
+		ETHIC_ALLOWS_STRATIFIED_SOCIETY				# Vanilla
+		ETHIC_ALLOWS_SLAVERY						# Vanilla
+		ETHIC_ONLY_AUTOCRACY						# Vanilla
+		MORE_ENFORCER_JOBS
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
+	}
+}
+
 ethic_fanatic_authoritarian = {
 	cost = 2
 	category = "col"
@@ -5,13 +34,14 @@ ethic_fanatic_authoritarian = {
 
 	use_for_pops = no
 
+	absolute_variant = ethic_absolute_authoritarian
 	regular_variant = ethic_authoritarian
 
 	country_modifier = {
 		country_ethic_influence_produces_add = 1.5	# Vanilla --> country_ethic_influence_produces_add = 1
 		job_enforcer_per_pop = 0.06
 		ruler_skill_levels = 2
-		add_attunement_the_instrument_of_desire = @ethic_attunement2
+		add_attunement_the_instrument_of_desire = @ethic_attunement3
 	}
 
 	tags = {
@@ -31,6 +61,7 @@ ethic_authoritarian = {
 	category = "col"
 	category_value = 1
 
+	absolute_variant = ethic_absolute_authoritarian
 	fanatic_variant = ethic_fanatic_authoritarian
 
 	leader_background_job_weight = {
@@ -45,7 +76,7 @@ ethic_authoritarian = {
 		country_ethic_influence_produces_add = 0.75
 		job_enforcer_per_pop = 0.03
 		ruler_skill_levels = 1
-		add_attunement_the_instrument_of_desire = @ethic_attunement1
+		add_attunement_the_instrument_of_desire = @ethic_attunement2
 	}
 
 	tags = {
@@ -210,7 +241,7 @@ ethic_authoritarian = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_authoritarian }
 			}
@@ -429,8 +460,52 @@ ethic_authoritarian = {
 			}
 			desc = FROM_LIVING_STANDARDS
 		}
+
+		modifier = {
+			factor = 0
+			has_trait = trait_hive_mind
+		}
+		modifier = {
+			factor = 0
+			owner? = {
+				blocks_ethic_attraction = {
+					ETHIC = authoritarian
+				}
+			}
+			desc = FROM_EMPIRE
+		}
 		# Placeholder script for compatibility with other mods
 		inline_script = overwrites/ethics/authoritarian_pop_modifier
+	}
+}
+
+ethic_absolute_egalitarian = {
+	cost = 5
+	category = "col"
+	category_value = 6
+
+	category_opposite = yes
+
+	fanatic_variant = ethic_fanatic_egalitarian
+	regular_variant = ethic_egalitarian
+
+	use_for_pops = no
+
+	tags = {
+		ETHIC_ONLY_DEMOCRACY
+		ETHIC_ALLOWS_UTOPIA
+	}
+
+	country_modifier = {
+		planet_civilians_unity_produces_add = 1
+		pop_factions_produces_mult = 0.75
+		empire_size_systems_mult = -0.75
+		pop_ethics_shift_speed_mult = 0.3
+		add_attunement_the_composer_of_strands = @ethic_attunement4
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
 	}
 }
 
@@ -441,6 +516,7 @@ ethic_fanatic_egalitarian = {
 
 	category_opposite = yes
 
+	absolute_variant = ethic_absolute_egalitarian
 	regular_variant = ethic_egalitarian
 
 	use_for_pops = no
@@ -455,7 +531,7 @@ ethic_fanatic_egalitarian = {
 		empire_size_systems_mult = -0.35
 		pop_ethics_shift_speed_mult = 0.2
 		planet_stability_add = -5
-		add_attunement_the_composer_of_strands = @ethic_attunement2
+		add_attunement_the_composer_of_strands = @ethic_attunement3
 	}
 
 	random_weight = {
@@ -468,6 +544,7 @@ ethic_egalitarian = {
 	category = "col"
 	category_value = 3
 
+	absolute_variant = ethic_absolute_egalitarian
 	fanatic_variant = ethic_fanatic_egalitarian
 
 	category_opposite = yes
@@ -499,7 +576,7 @@ ethic_egalitarian = {
 		pop_factions_produces_mult = 0.25				# Vanilla
 		empire_size_systems_mult = -0.25
 		pop_ethics_shift_speed_mult = 0.1
-		add_attunement_the_composer_of_strands = @ethic_attunement1
+		add_attunement_the_composer_of_strands = @ethic_attunement2
 	}
 
 	random_weight = {
@@ -633,7 +710,7 @@ ethic_egalitarian = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_egalitarian }
 			}
@@ -841,6 +918,55 @@ ethic_egalitarian = {
 	}
 }
 
+ethic_absolute_xenophobe = {
+	cost = 5
+	category = "xen"
+	category_value = 0
+
+	xenophobe = yes #used for a few hardcoded checks (mainly tooltips)
+
+	use_for_pops = no
+
+	fanatic_variant = ethic_fanatic_xenophobe
+	regular_variant = ethic_xenophobe
+
+	tags = {
+		ETHIC_ALLOWS_PURGE
+		ETHIC_ALLOWS_SLAVERY
+		ETHIC_REDUCED_DIPLOMACY
+		ETHIC_NEVER_ALIEN_CITIZENSHIP
+		ETHIC_NEVER_ALIEN_MILITARY_SERVICE
+		ETHIC_NO_REFUGEES
+	}
+
+	country_modifier = {
+		founder_species_growth_mult = 0.30				# Vanilla
+		rivalries_influence_produces_mult = 0.45
+		tradition_cost_empire_size_mult = -0.6
+		diplomacy_upkeep_mult = 0.37
+		add_attunement_the_eater_of_worlds = @ethic_attunement4
+		refugee_attraction = -0.45
+	}
+
+	triggered_country_modifier = {
+		potential = {
+			is_nomadic = no
+		}
+		country_starbase_influence_cost_mult = -0.6
+	}
+
+	triggered_country_modifier = {
+		potential = {
+			is_nomadic = yes
+		}
+		megastructures_arkships_influence_cost_mult = -0.15
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
+	}
+}
+
 ethic_fanatic_xenophobe = {
 	cost = 2
 	category = "xen"
@@ -850,6 +976,7 @@ ethic_fanatic_xenophobe = {
 
 	use_for_pops = no
 
+	absolute_variant = ethic_absolute_xenophobe
 	regular_variant = ethic_xenophobe
 
 	tags = {
@@ -866,7 +993,7 @@ ethic_fanatic_xenophobe = {
 		rivalries_influence_produces_mult = 0.3
 		tradition_cost_empire_size_mult = -0.4
 		diplomacy_upkeep_mult = 0.25
-		add_attunement_the_eater_of_worlds = @ethic_attunement2
+		add_attunement_the_eater_of_worlds = @ethic_attunement3
 		refugee_attraction = -0.30
 	}
 
@@ -900,6 +1027,7 @@ ethic_xenophobe = {
 
 	xenophobe = yes #used for a few hardcoded checks (mainly tooltips)
 
+	absolute_variant = ethic_absolute_xenophobe
 	fanatic_variant = ethic_fanatic_xenophobe
 
 	tags = {
@@ -915,7 +1043,7 @@ ethic_xenophobe = {
 		founder_species_growth_mult = 0.10				# Vanilla
 		rivalries_influence_produces_mult = 0.15
 		tradition_cost_empire_size_mult = -0.2
-		add_attunement_the_eater_of_worlds = @ethic_attunement1
+		add_attunement_the_eater_of_worlds = @ethic_attunement2
 		refugee_attraction = -0.15
 	}
 
@@ -982,7 +1110,7 @@ ethic_xenophobe = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_REPUGNANT_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				any_owned_species = {
 					has_trait = "trait_repugnant"
 				}
@@ -996,7 +1124,7 @@ ethic_xenophobe = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_NOXIOUS_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				any_owned_species = {
 					has_trait = "trait_noxious"
 				}
@@ -1113,7 +1241,7 @@ ethic_xenophobe = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_xenophobe }
 			}
@@ -1361,6 +1489,43 @@ ethic_xenophobe = {
 	}
 }
 
+ethic_absolute_xenophile = {
+	cost = 5
+	category = "xen"
+	category_value = 6
+
+	xenophile = yes #used for a few hardcoded checks (mainly tooltips)
+
+	category_opposite = yes
+
+	fanatic_variant = ethic_fanatic_xenophile
+	regular_variant = ethic_xenophile
+
+	use_for_pops = no
+
+	tags = {
+		ETHIC_IMPROVED_DIPLOMACY
+		ETHIC_ALWAYS_REFUGEES
+		ETHIC_DISALLOWS_SLAVERY
+		ETHIC_DISALLOWS_DISPLACE
+	}
+
+	country_modifier = {
+		country_trust_growth = 0.75
+		diplomacy_upkeep_mult = -0.6
+		envoys_add = 3
+		max_rivalries = -1.5
+		show_only_custom_tooltip = no
+		custom_tooltip = fan_xenophile_insight_gain
+		add_attunement_the_cradle_of_souls = @ethic_attunement4
+		refugee_attraction = 0.45
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
+	}
+}
+
 ethic_fanatic_xenophile = {
 	cost = 2
 	category = "xen"
@@ -1370,6 +1535,7 @@ ethic_fanatic_xenophile = {
 
 	category_opposite = yes
 
+	absolute_variant = ethic_absolute_xenophile
 	regular_variant = ethic_xenophile
 
 	use_for_pops = no
@@ -1388,7 +1554,7 @@ ethic_fanatic_xenophile = {
 		max_rivalries = -1
 		show_only_custom_tooltip = no
 		custom_tooltip = fan_xenophile_insight_gain
-		add_attunement_the_cradle_of_souls = @ethic_attunement2
+		add_attunement_the_cradle_of_souls = @ethic_attunement3
 		refugee_attraction = 0.30
 	}
 
@@ -1406,6 +1572,7 @@ ethic_xenophile = {
 
 	category_opposite = yes
 
+	absolute_variant = ethic_absolute_xenophile
 	fanatic_variant = ethic_fanatic_xenophile
 
 	tags = {
@@ -1425,7 +1592,7 @@ ethic_xenophile = {
 		envoys_add = 1
 		show_only_custom_tooltip = no
 		custom_tooltip = xenophile_insight_gain
-		add_attunement_the_cradle_of_souls = @ethic_attunement1
+		add_attunement_the_cradle_of_souls = @ethic_attunement2
 		refugee_attraction = 0.15
 	}
 
@@ -1449,7 +1616,7 @@ ethic_xenophile = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_FREE_XENOS_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				any_owned_pop_group = {
 					not = { is_same_species = root }
 					is_enslaved = no
@@ -1491,7 +1658,7 @@ ethic_xenophile = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_CHARISMATIC_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				any_owned_species = {
 					has_trait = "trait_charismatic"
 				}
@@ -1573,7 +1740,7 @@ ethic_xenophile = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_XENO_OUTREACH_AGENCY_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				has_branch_office = yes
 				has_holding = {
 					holding = building_xeno_tourism_agency
@@ -1600,7 +1767,7 @@ ethic_xenophile = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_xenophile }
 			}
@@ -1838,6 +2005,49 @@ ethic_xenophile = {
 	}
 }
 
+ethic_absolute_militarist = {
+	cost = 5
+	category = "mil"
+	category_value = 0
+
+	use_for_pops = no
+
+	fanatic_variant = ethic_fanatic_militarist
+	regular_variant = ethic_militarist
+
+	tags = {
+		ETHIC_ALLOW_NO_RETREAT
+	}
+
+	country_modifier = {
+		country_claim_influence_cost_mult = -0.45
+		ship_fire_rate_mult = 0.30
+		country_war_exhaustion_mult = -0.5
+		country_naval_cap_mult = 0.1
+		max_rivalries = 3
+		country_trust_growth = -0.75
+		add_attunement_the_eater_of_worlds = @ethic_attunement4
+	}
+
+	triggered_country_modifier = {
+		potential = {
+			is_nomadic = no
+		}
+		country_claim_influence_cost_mult = -0.2
+	}
+
+	triggered_country_modifier = {
+		potential = {
+			is_nomadic = yes
+		}
+		scavenge_debris_mult = 0.1
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
+	}
+}
+
 ethic_fanatic_militarist = {
 	cost = 2
 	category = "mil"
@@ -1845,6 +2055,7 @@ ethic_fanatic_militarist = {
 
 	use_for_pops = no
 
+	absolute_variant = ethic_absolute_militarist
 	regular_variant = ethic_militarist
 
 	tags = {
@@ -1856,7 +2067,7 @@ ethic_fanatic_militarist = {
 		ship_fire_rate_mult = 0.20					# Vanilla
 		max_rivalries = 2
 		country_trust_growth = -0.5
-		add_attunement_the_eater_of_worlds = @ethic_attunement2
+		add_attunement_the_eater_of_worlds = @ethic_attunement3
 	}
 
 	triggered_country_modifier = {
@@ -1884,6 +2095,7 @@ ethic_militarist = {
 	category = "mil"
 	category_value = 1
 
+	absolute_variant = ethic_absolute_militarist
 	fanatic_variant = ethic_fanatic_militarist
 
 	tags = {
@@ -1902,7 +2114,7 @@ ethic_militarist = {
 		country_claim_influence_cost_mult = -0.15	# Vanilla --> country_claim_influence_cost_mult = -0.1
 		ship_fire_rate_mult = 0.10
 		max_rivalries = 1
-		add_attunement_the_eater_of_worlds = @ethic_attunement1
+		add_attunement_the_eater_of_worlds = @ethic_attunement2
 	}
 
 	triggered_country_modifier = {
@@ -1968,7 +2180,7 @@ ethic_militarist = {
 		desc = POP_ATTRACTION_LOST_PLANETS_POS
 		trigger = {
 			any_relation = {
-				any_owned_planet = {
+				any_owned_colony = {
 					is_original_owner = root
 				}
 			}
@@ -1977,7 +2189,7 @@ ethic_militarist = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_OCCUPIED_PLANET_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				NOT = { is_controlled_by = root }
 			}
 		}
@@ -2017,7 +2229,7 @@ ethic_militarist = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_WEAK_NEG
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				any_owned_species = {
 					has_trait = "trait_weak"
 				}
@@ -2102,7 +2314,7 @@ ethic_militarist = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_militarist }
 			}
@@ -2283,7 +2495,7 @@ ethic_militarist = {
 		modifier = {
 			factor = 2 #If the empire is losing planets, militarism should increase
 			any_relation = {
-				any_owned_planet = {
+				any_owned_colony = {
 					is_original_owner = root
 				}
 			}
@@ -2356,6 +2568,38 @@ ethic_militarist = {
 	}
 }
 
+ethic_absolute_pacifist = {
+	cost = 5
+	category = "mil"
+	category_value = 6
+
+	category_opposite = yes
+
+	fanatic_variant = ethic_fanatic_pacifist
+	regular_variant = ethic_pacifist
+
+	use_for_pops = no
+
+	tags = {
+		ETHIC_DISALLOW_OFFENSIVE_WARS
+		ETHIC_DISALLOW_FULL_BOMBARDMENT
+	}
+
+	country_modifier = {
+		empire_size_pops_mult = -0.45
+		planet_stability_add = 15
+		country_border_friction_mult = -0.4
+		defensive_war_influence_gain_add = 2
+		country_naval_cap_mult = -0.20
+		add_attunement_the_cradle_of_souls = @ethic_attunement4
+		the_eater_of_worlds_attunement_mult = -0.45
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
+	}
+}
+
 ethic_fanatic_pacifist = {
 	cost = 2
 	category = "mil"
@@ -2363,6 +2607,7 @@ ethic_fanatic_pacifist = {
 
 	category_opposite = yes
 
+	absolute_variant = ethic_absolute_pacifist
 	regular_variant = ethic_pacifist
 
 	use_for_pops = no
@@ -2378,7 +2623,7 @@ ethic_fanatic_pacifist = {
 		country_border_friction_mult = -0.4
 		defensive_war_influence_gain_add = 1
 		country_naval_cap_mult = -0.15
-		add_attunement_the_cradle_of_souls = @ethic_attunement2
+		add_attunement_the_cradle_of_souls = @ethic_attunement3
 		the_eater_of_worlds_attunement_mult = -0.35
 	}
 
@@ -2394,6 +2639,7 @@ ethic_pacifist = {
 
 	category_opposite = yes
 
+	absolute_variant = ethic_absolute_pacifist
 	fanatic_variant = ethic_fanatic_pacifist
 
 	leader_background_job_weight = {
@@ -2409,7 +2655,7 @@ ethic_pacifist = {
 		planet_stability_add = 5				# Vanilla
 		defensive_war_influence_gain_add = 0.5
 		country_border_friction_mult = -0.2
-		add_attunement_the_cradle_of_souls = @ethic_attunement1
+		add_attunement_the_cradle_of_souls = @ethic_attunement2
 		the_eater_of_worlds_attunement_mult = -0.25
 	}
 
@@ -2453,7 +2699,7 @@ ethic_pacifist = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_WEAK_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				any_owned_species = {
 					has_trait = "trait_weak"
 				}
@@ -2525,7 +2771,7 @@ ethic_pacifist = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_pacifist }
 			}
@@ -2705,11 +2951,43 @@ ethic_pacifist = {
 	}
 }
 
+ethic_absolute_spiritualist = {
+	cost = 5
+	category = "spi"
+	category_value = 0
+
+	fanatic_variant = ethic_fanatic_spiritualist
+	regular_variant = ethic_spiritualist
+
+	use_for_pops = no
+
+	tags = {
+		ETHIC_ALLOWS_TEMPLE
+		ETHIC_DISALLOW_AI
+	}
+
+	country_modifier = {
+		country_unity_produces_mult = 0.30
+		pop_government_ethic_attraction = 0.45
+		planet_pops_organics_food_upkeep_mult = -0.3
+		planet_pops_minerals_upkeep_mult = -0.3
+		country_physics_tech_research_speed	= -0.15
+		planet_bureaucrats_produces_mult = 0.30
+		planet_high_priests_produces_mult = 0.30
+		add_attunement_the_composer_of_strands = @ethic_attunement4
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
+	}
+}
+
 ethic_fanatic_spiritualist = {
 	cost = 2
 	category = "spi"
 	category_value = 0
 
+	absolute_variant = ethic_absolute_spiritualist
 	regular_variant = ethic_spiritualist
 
 	use_for_pops = no
@@ -2727,7 +3005,7 @@ ethic_fanatic_spiritualist = {
 		country_physics_tech_research_speed	= -0.1
 		# edicts_upkeep_mult= -0.20						# Vanilla
 		# edicts_cost_mult= -0.20						# Vanilla
-		add_attunement_the_composer_of_strands = @ethic_attunement2
+		add_attunement_the_composer_of_strands = @ethic_attunement3
 	}
 
 	random_weight = {
@@ -2740,6 +3018,7 @@ ethic_spiritualist = {
 	category = "spi"
 	category_value = 1
 
+	absolute_variant = ethic_absolute_spiritualist
 	fanatic_variant = ethic_fanatic_spiritualist
 
 	tags = {
@@ -2767,7 +3046,7 @@ ethic_spiritualist = {
 		planet_pops_minerals_upkeep_mult = -0.1
 		# edicts_upkeep_mult = -0.10						# Vanilla
 		# edicts_cost_mult = -0.10						# Vanilla
-		add_attunement_the_composer_of_strands = @ethic_attunement1
+		add_attunement_the_composer_of_strands = @ethic_attunement2
 	}
 
 	random_weight = {
@@ -2922,7 +3201,7 @@ ethic_spiritualist = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_spiritualist }
 			}
@@ -3156,11 +3435,43 @@ ethic_spiritualist = {
 	}
 }
 
+ethic_absolute_materialist = {
+	cost = 5
+	category = "spi"
+	category_value = 6
+
+	fanatic_variant = ethic_fanatic_materialist
+	regular_variant = ethic_materialist
+
+	category_opposite = yes
+
+	use_for_pops = no
+
+	tags = {
+		ETHIC_ALLOWS_ACADEMIC_PRIVILEGE
+		ETHIC_DISALLOW_BAN_AI
+		ETHIC_DISALLOW_BAN_ROBOTS
+	}
+
+	country_modifier = {
+		planet_pops_robotics_upkeep_mult = -0.3
+		pop_happiness = -0.10
+		all_technology_research_speed = 0.20
+		guaranteed_rare_or_dangerous_tech_add = 1
+		add_attunement_the_instrument_of_desire = @ethic_attunement4
+	}
+
+	random_weight = {
+		base = 0 # Absolute ethics aren't randomized
+	}
+}
+
 ethic_fanatic_materialist = {
 	cost = 2
 	category = "spi"
 	category_value = 4
 
+	absolute_variant = ethic_absolute_materialist
 	regular_variant = ethic_materialist
 
 	category_opposite = yes
@@ -3178,7 +3489,7 @@ ethic_fanatic_materialist = {
 		country_physics_tech_research_speed	= 0.15
 		country_engineering_tech_research_speed	= 0.15
 		pop_happiness = -0.05
-		add_attunement_the_instrument_of_desire = @ethic_attunement2
+		add_attunement_the_instrument_of_desire = @ethic_attunement3
 	}
 
 	random_weight = {
@@ -3191,6 +3502,7 @@ ethic_materialist = {
 	category = "spi"
 	category_value = 3
 
+	absolute_variant = ethic_absolute_materialist
 	fanatic_variant = ethic_fanatic_materialist
 
 	category_opposite = yes
@@ -3221,7 +3533,7 @@ ethic_materialist = {
 		planet_pops_robotics_upkeep_mult = -0.1				# Vanilla
 		country_physics_tech_research_speed	= 0.075
 		country_engineering_tech_research_speed	= 0.075
-		add_attunement_the_instrument_of_desire = @ethic_attunement1
+		add_attunement_the_instrument_of_desire = @ethic_attunement2
 	}
 
 	random_weight = {
@@ -3360,7 +3672,7 @@ ethic_materialist = {
 	pop_attraction_tag = {
 		desc = POP_ATTRACTION_GOVERNOR_POS
 		trigger = {
-			any_owned_planet = {
+			any_owned_colony = {
 				exists = leader
 				leader = { has_ethic = ethic_materialist }
 			}
@@ -3599,10 +3911,10 @@ ethic_gestalt_consciousness = {
 	}
 
 	random_weight = {
-		base = 100
+		base = 300 #higher weight since if it's not the first ethic chosen it will never be chosen.
 		modifier = {
 			factor = 0
-			has_global_flag = game_started # Additional traits (trait_hive_mind, trait_machine_unit) are only assigned and verified for empire designs, no effect after game start
+			has_global_flag = game_started # additional traits (trait_hive_mind, trait_machine_unit) are only assigned and verified for empire designs, no effect after game start
 			NOT = { is_country_type = rebel }
 		}
 	}
