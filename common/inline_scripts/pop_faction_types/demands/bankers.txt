@@ -1,0 +1,473 @@
+
+# Global Faction Demands.
+inline_script = {
+	script = "pop_faction_types/demands/global"
+	ETHIC = ethic_capitalism
+	ETHIC_OPPOSED = ethic_socialism
+}
+
+# DEMAND: Faction Outraged (by a GalCom Resolution)
+inline_script = {
+	script = pop_faction_types/demand_faction_outraged
+	FLAG = galactic_community_resolution_passed_commerce_repeal
+}
+
+# DEMAND: Faction Pleased (by a GalCom Resolution)
+inline_script = {
+	script = pop_faction_types/demand_faction_pleased
+	FLAG = galcom_resolution_passed_commerce
+}
+
+demand = { # "FEW_RULERS"
+	title = "FEW_RULERS"
+	unfulfilled_title = "NO_FEW_RULERS"
+	desc = "FEW_RULERS_DESC"
+
+	fulfilled_effect = 10
+
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				has_valid_civic = civic_merchant_guilds
+				has_valid_civic = civic_state_monopoly
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			is_oligarchic_authority = yes
+		}
+	}
+}
+
+demand = { # "TOTALITARIAN_ELITISM"
+	title = "TOTALITARIAN_ELITISM"
+	unfulfilled_title = "TOTALITARIAN_NO_ELITISM"
+	desc = "TOTALITARIAN_ELITISM_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -5
+
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				has_technology = tech_selected_lineages
+				has_technology = tech_capacity_boosters
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = leader_enhancement_selected_lineages
+				has_policy_flag = leader_enhancement_capacity_boosters
+			}
+		}
+	}
+}
+
+demand = { # "WEALTH_CREATION"
+	title = "WEALTH_CREATION"
+	unfulfilled_title = "WEALTH_CREATION"
+	desc = "WEALTH_CREATION_DESC"
+
+	fulfilled_effect = 5
+
+	potential = {
+		exists = owner
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = trade_policy_default
+			}
+		}
+	}
+}
+
+demand = { # "TRADE_INNOVATIONS"
+	title = "TRADE_INNOVATIONS"
+	unfulfilled_title = "TRADE_INNOVATIONS"
+	desc = "TRADE_INNOVATIONS_DESC"
+
+	fulfilled_effect = 15
+
+	potential = {
+		exists = owner
+		owner = { 
+			OR = {
+				has_valid_civic = civic_innovative_economy 			# Modded
+				has_valid_civic = civic_innovative_economy_corporate	# Modded
+			}
+		}	
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = trade_conversion_innovation
+			}
+		}
+	}
+}
+
+demand = { # "TRADE_LEAGUE"
+	title = "TRADE_LEAGUE"
+	unfulfilled_title = "TRADE_LEAGUE"
+	desc = "TRADE_LEAGUE_DESC"
+
+	fulfilled_effect = 15
+
+	potential = {
+		exists = owner
+		owner = { has_valid_civic = civic_corporate_dominion }
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = trade_conversion_trade_league
+			}
+		}
+	}
+}
+
+demand = { # "MERCANTILE_DIPLO_STANCE"
+	title = "MERCANTILE_DIPLO_STANCE"
+	unfulfilled_title = "MERCANTILE_DIPLO_STANCE"
+	desc = "MERCANTILE_DIPLO_STANCE_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			is_homicidal = no
+			is_country_type = default
+			NOT = { has_policy_flag = diplo_stance_mercantile }
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_policy_flag = diplo_stance_mercantile
+		}
+	}
+}
+
+demand = { # "TRADE_FEDERATION_DEMAND"
+	title = "TRADE_FEDERATION_DEMAND"
+	unfulfilled_title = "TRADE_FEDERATION_DEMAND"
+	desc = "TRADE_FEDERATION_DEMAND_DESC"
+
+	fulfilled_effect = 15
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			num_communications > 2
+			OR = {	
+				has_valid_civic = civic_globalism
+				has_valid_civic = civic_globalism_corporate
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_federation = yes
+			federation = {
+				has_federation_type = trade_federation
+			}
+		}
+	}
+}
+
+demand = { # "CONSUMER_MARKETS"
+	title = "CONSUMER_MARKETS"
+	unfulfilled_title = "CONSUMER_MARKETS"
+	desc = "CONSUMER_MARKETS_DESC"
+
+	fulfilled_effect = 15
+
+	potential = {
+		exists = owner
+		owner = { 
+			OR = {
+				has_valid_civic = civic_consumerism 			# Modded
+				has_valid_civic = civic_consumerism_corporate	# Modded
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = trade_conversion_consumer_goods
+			}
+		}
+	}
+}
+
+demand = { # "PROGRESSIVE_NO_WELFARE"
+	title = "PROGRESSIVE_NO_WELFARE"
+	unfulfilled_title = "NO_PROGRESSIVE_NO_WELFARE"
+	desc = "PROGRESSIVE_NO_WELFARE_DESC"
+
+	unfulfilled_effect = -15
+	fulfilled_effect = 0.001
+
+	potential = {
+		exists = owner
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				any_owned_pop_group = {
+					has_living_standard = { type = living_standard_good }
+				}
+				any_owned_pop_group = {
+					has_living_standard = { type = living_standard_utopian }
+				}
+				any_owned_pop_group = {
+					has_living_standard = { type = living_standard_shared_burden }
+				}
+				any_owned_pop_group = {
+					has_living_standard = { type = living_standard_worker_ownership }
+				}
+				any_owned_pop_group = {
+					has_living_standard = { type = living_standard_community_labor }
+				}
+			}
+		}
+	}
+}
+
+demand = { # "ALLOWED_LOBBY"
+	title = "ALLOWED_LOBBY"
+	unfulfilled_title = "NO_ALLOWED_LOBBY"
+	desc = "ALLOWED_LOBBY_DESC"
+
+	fulfilled_effect = 15
+
+	potential = {
+		exists = owner
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_valid_civic = civic_merchant_guilds
+				has_valid_civic = civic_state_monopoly
+			}
+		}
+	}
+}
+
+demand = { # "PRIVATE_EDUCATION"
+	title = "PRIVATE_EDUCATION"
+	unfulfilled_title = "NO_PRIVATE_EDUCATION"
+	desc = "PRIVATE_EDUCATION_DESC"
+
+	fulfilled_effect = 5
+
+	potential = {
+		exists = owner
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = private_education
+			}
+		}
+	}
+}
+
+demand = { # "NO_PUBLIC_EDUCATION"
+	title = "NO_PUBLIC_EDUCATION"
+	unfulfilled_title = "PUBLIC_EDUCATION"
+	desc = "NO_PUBLIC_EDUCATION_DESC"
+
+	fulfilled_effect = 5
+	unfulfilled_effect = -3
+
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				has_policy_flag = public_education
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				has_policy_flag = public_education
+			}
+		}
+	}
+}
+
+demand = { # "PRIVATE_MEDICINE"
+	title = "PRIVATE_MEDICINE"
+	unfulfilled_title = "NO_PRIVATE_MEDICINE"
+	desc = "PRIVATE_MEDICINE_DESC"
+
+	fulfilled_effect = 5
+
+	potential = {
+		exists = owner
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = private_healthcare
+			}
+		}
+	}
+}
+
+demand = { # "NO_PUBLIC_MEDICINE"
+	title = "NO_PUBLIC_MEDICINE"
+	unfulfilled_title = "PUBLIC_MEDICINE"
+	desc = "NO_PUBLIC_MEDICINE_DESC"
+
+	fulfilled_effect = 5 
+	unfulfilled_effect = -3
+
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				has_policy_flag = public_healthcare
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				has_policy_flag = public_healthcare
+			}
+		}
+	}
+}
+
+demand = { # "FREE_MARKET_ECONOMY"
+	title = "FREE_MARKET_ECONOMY"
+	unfulfilled_title = "NO_FREE_MARKET_ECONOMY"
+	desc = "FREE_MARKET_ECONOMY_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -5
+
+	potential = {
+		exists = owner
+		owner = {
+			NOR = {
+				has_policy_flag = economic_stance_market
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_policy_flag = economic_stance_market
+			}
+		}
+	}
+}
+
+demand = { # "NO_PLANNED_ECONOMY"
+	title = "NO_PLANNED_ECONOMY"
+	unfulfilled_title = "PLANNED_ECONOMY"
+	desc = "NO_PLANNED_ECONOMY_DESC"
+
+	unfulfilled_effect = -15
+
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				has_policy_flag = economic_stance_planned
+				has_policy_flag = trade_conversion_mutual_aid
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				has_policy_flag = economic_stance_planned
+				has_policy_flag = trade_conversion_mutual_aid
+			}
+		}
+	}
+}
+
+demand = { # "COMMERCIAL_PACTS"
+	title = "COMMERCIAL_PACTS"
+	unfulfilled_title = "NO_COMMERCIAL_PACTS"
+	desc = "COMMERCIAL_PACTS_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			num_communications > 2
+			NOT = { has_valid_civic = civic_criminal_heritage }
+		}
+	}
+
+	trigger = {
+		owner = {
+			count_playable_country = {
+				count > 1
+				limit = {
+					exists = this
+					root.owner = { has_commercial_pact = prev }
+				}
+			}
+		}
+	}
+}
+
+demand = { # "BANKERS_OPPORTUNISTIC_FRANCHISING"
+	title = "BANKERS_OPPORTUNISTIC_FRANCHISING"
+	unfulfilled_title = "BANKERS_NO_OPPORTUNISTIC_FRANCHISING"
+	desc = "BANKERS_OPPORTUNISTIC_FRANCHISING_DESC"
+
+	fulfilled_effect = 0.001
+	unfulfilled_effect = -5
+
+	potential = {
+		exists = owner
+		owner = {
+			is_nomadic = no
+			any_country = {
+				is_nomadic = yes
+				has_communications = root.owner
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_policy_flag = nomad_border_policy_closed
+		}
+	}
+}

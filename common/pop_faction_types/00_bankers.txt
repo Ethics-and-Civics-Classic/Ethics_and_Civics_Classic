@@ -1,0 +1,187 @@
+##############################
+# Individualists Bankers Faction
+##############################
+
+bankers = {
+	guiding_ethic = ethic_capitalism
+	swappable_data = {
+		default = {
+			visual_ethic = bankers_visual_ethic
+		}
+		swap_type = {
+			trigger = { is_faction_fanatic = yes }
+			visual_ethic = ethic_fanatic_capitalism_texticon
+		}
+	}
+
+	inline_script = {
+		script = pop_faction_types/ideological_swap
+		ETHIC = capitalism
+	}
+
+	unique = yes
+	support_multiplier = 1
+
+	resources = {
+		category = pop_factions
+		inline_script = {
+			script = pop_faction_types/resources/unity_trade_research
+			MAJOR_TECH = society
+			MINOR_TECH = engineering
+		}
+	}
+
+	extortion_resource = {
+		category = pop_factions
+		produces = {
+			trigger = {
+				owner = {
+					is_crowdsourcing_empire = no
+				}
+			}
+			trade = @faction_base_output
+			mult = @faction_extortion_consumer_goods_ratio
+		}
+		produces = {
+			trigger = {
+				owner = {
+					is_crowdsourcing_empire = yes
+				}
+			}
+			society_research = @faction_major_output
+			physics_research = @faction_minor_output
+			mult = @faction_extortion_crowdsourcing_ratio
+		}
+	}
+
+	#Note: number of potential or actual members is checked by POP_FACTION_MIN_POTENTIAL_MEMBERS define
+	is_potential = {
+		is_faction_allowed = yes
+		NOT = { has_country_flag = suppressed_bankers_destroyed }
+	}
+
+	valid = {
+		is_faction_valid = yes
+		is_ideology_leftover_faction = no
+	}
+
+	can_join_pre_triggers = {
+		is_enslaved = no
+		is_being_purged = no
+	}
+
+	can_join_faction = {
+		inline_script = pop_faction_types/can_join_faction/base
+	}
+
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_FREE_MARKET_POS
+		trigger = {
+			owner? = {
+				OR = {
+					has_policy_flag = economic_stance_market
+					has_policy_flag = economic_stance_criminal_market
+				}
+			}
+		}
+	}
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_XENOPHILE_POS
+		trigger = {
+			owner? = {
+				is_xenophile = yes
+			}
+		}
+	}
+
+	attraction = {
+		base = 100
+
+		inline_script = pop_faction_types/attraction/ideological_attraction
+		inline_script = pop_faction_types/attraction/leader_attraction
+
+		modifier = {
+			factor = 2
+			desc = FREE_MARKET_ECONOMY
+			owner? = {
+				OR = {
+					has_policy_flag = economic_stance_market
+					has_policy_flag = economic_stance_criminal_market
+				}
+			}
+		}
+		modifier = {
+			factor = 1.25
+			desc = OWNER_IS_XENOPHILE
+			NOT = { from? = { exists = ideology } }
+			owner? = { is_xenophile = yes }
+		}
+	}
+
+	leader = {
+		base = 100
+
+		modifier = {
+			factor = 1.25
+			leader_class = official
+		}
+
+		modifier = {
+			factor = 2.0
+			has_trait = leader_trait_capitalist
+		}
+
+		modifier = {
+			factor = 0.0
+			is_event_leader = yes
+		}
+	}
+
+	on_create = {
+		pop_faction_event = { id = factions.0 }
+		owner = { remove_country_flag = suppressed_bankers_destroyed }
+	}
+
+	on_destroy = {
+		inline_script = {
+			script = pop_faction_types/effect/promote_on_destroy
+			ETHIC = capitalism
+		}
+		inline_script = {
+			script = pop_faction_types/effect/suppress_on_destroy_base
+			ETHIC = capitalism
+			TYPE = bankers
+		}
+		inline_script = {
+			script = pop_faction_types/effect/suppress_on_destroy_all
+			ETHIC = capitalism
+		}
+	}
+
+	# Demands
+	inline_script = {
+		script = pop_faction_types/demands/bankers
+	}
+
+	# Actions
+	inline_script = {
+		script = pop_faction_types/actions/advocate_faction
+	}
+	inline_script = {
+		script = pop_faction_types/actions/embrace_faction
+		ETHIC = capitalism
+	}
+	inline_script = {
+		script = pop_faction_types/actions/promote_faction
+		ETHIC = capitalism
+	}
+	inline_script = {
+		script = pop_faction_types/actions/suppress_faction
+		ETHIC = capitalism
+	}
+	inline_script = {
+		script = pop_faction_types/actions/extort_faction_crowdsourcing
+		RESOURCE = trade
+		CROWDSOURCE_TT = crowdsourced_extortion_tt
+	}
+}

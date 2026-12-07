@@ -1,0 +1,527 @@
+
+# Faction Demands for Ruler and Council positions.
+inline_script = {
+	script = "pop_faction_types/demands/global"
+	ETHIC = ethic_militarist
+	ETHIC_OPPOSED = ethic_pacifist
+}
+
+# DEMAND: Faction Outraged (by a GalCom Resolution)
+inline_script = {
+	script = pop_faction_types/demand_faction_outraged
+	FLAG = galcom_resolution_passed_anti_imperialist
+}
+
+# DEMAND: Faction Pleased (by a GalCom Resolution)
+inline_script = {
+	script = pop_faction_types/demand_faction_pleased
+	FLAG = galcom_resolution_passed_pro_imperialist
+}
+
+demand = { # "IMPERIALIST_MILITARY_FEDERATION"
+	title = "IMPERIALIST_MILITARY_FEDERATION"
+	unfulfilled_title = "IMPERIALIST_MILITARY_FEDERATION"
+	desc = "IMPERIALIST_MILITARY_FEDERATION_DESC"
+
+	fulfilled_effect = 15
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			has_federation = yes
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_federation = yes
+			federation = {
+				has_federation_type = military_federation
+			}
+
+		}
+	}
+}
+
+demand = { # "MARTIAL_BROTHERHOOD"
+	title = "MARTIAL_BROTHERHOOD"
+	unfulfilled_title = "MARTIAL_BROTHERHOOD"
+	desc = "MARTIAL_BROTHERHOOD_DESC"
+
+	fulfilled_effect = 10
+
+	potential = {
+		exists = owner
+		owner = {
+			has_valid_civic = civic_martial_brotherhood
+		}
+	}
+
+	trigger = {
+		owner = { 
+			OR = {
+				has_valid_civic = civic_martial_brotherhood
+			}
+		}
+	}
+}
+
+demand = { # "LIBERATION_PHILOSOPHY"
+	title = "LIBERATION_PHILOSOPHY"
+	unfulfilled_title = "LIBERATION_NO_PHILOSOPHY"
+	desc = "LIBERATION_PHILOSOPHY_DESC"
+
+	unfulfilled_effect = -5
+	fulfilled_effect = 20
+
+	potential = {
+	}
+
+	trigger = {
+		owner = { 
+			OR = {
+				has_policy_flag = unrestricted_wars
+				has_policy_flag = liberation_wars
+			}
+		}
+	}
+}
+
+demand = { # "INTERVENTIONIST_SAFE_NEIGHBORHOOD" - Negotiable Relations 
+	title = "INTERVENTIONIST_SAFE_NEIGHBORHOOD"
+	unfulfilled_title = "INTERVENTIONIST_DANGEROUS_NEIGHBORHOOD"
+	desc = "INTERVENTIONIST_DANGEROUS_NEIGHBORHOOD_DESC"
+
+	unfulfilled_effect = -15
+	fulfilled_effect = 0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			num_communications > 2
+			NOT = { has_valid_civic = civic_fanatic_purifiers }
+			is_nomadic = no
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOT = {
+				any_neighbor_country = {
+					is_country_type = default
+					is_homicidal = yes
+				}
+			}
+		}
+	}
+}
+
+demand = { # "IMPERIALIST_DEFENSIVE_PACTS"
+	title = "IMPERIALIST_DEFENSIVE_PACTS"
+	unfulfilled_title = "NO_IMPERIALIST_DEFENSIVE_PACTS"
+	desc = "IMPERIALIST_DEFENSIVE_PACTS_DESC"
+
+	fulfilled_effect = 20
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			num_communications > 2
+		}
+	}
+
+	trigger = {
+		owner = {
+			count_playable_country = {
+				count > 1
+				limit = {
+					exists = this
+					root.owner = { has_defensive_pact = prev }
+				}
+			}
+		}
+	}
+}
+
+demand = { # "INTERVENTIONIST_REGIONAL_SECURITY" - Regional Security
+	title = "INTERVENTIONIST_REGIONAL_SECURITY"
+	unfulfilled_title = "INTERVENTIONIST_NOT_REGIONAL_SECURITY"
+	desc = "INTERVENTIONIST_REGIONAL_SECURITY_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -5
+
+	potential = {
+		exists = owner
+		owner = {
+			num_communications > 2
+			NOT = { has_valid_civic = civic_fanatic_purifiers }
+			is_nomadic = no
+		}
+	}
+
+	trigger = {
+		owner = {
+			any_neighbor_country = {
+				is_country_type = default
+				is_gestalt = no
+				is_nomadic = no
+				NOT = {
+					has_opposing_ethics = {
+						COUNTRY1 = root.owner
+						COUNTRY2 = this
+					}
+				}
+				OR = {
+					AND = {
+						exists = overlord
+						overlord = { is_same_value = root.owner }
+					}
+					is_in_federation_with = root.owner
+					has_defensive_pact = root.owner
+					has_non_aggression_pact = root.owner
+					is_overlord_to = root.owner
+				}
+			}
+		}
+	}
+}
+
+demand = { # "INTERVENTIONIST_LIBERATION"
+	title = "INTERVENTIONIST_LIBERATION"
+	unfulfilled_title = "INTERVENTIONIST_NO_LIBERATION"
+	desc = "INTERVENTIONIST_LIBERATION_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			any_relation = {
+				has_communications = root.owner
+				is_country_type = default
+				NOT = { exists = overlord }
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_country_flag = imperialist_conquest_timed_flag
+		}
+	}
+}
+
+demand = { # "SUPREMACIST_FANATIC_PURIFIERS"
+	title = "SUPREMACIST_FANATIC_PURIFIERS"
+	unfulfilled_title = "SUPREMACIST_NOT_FANATIC_PURIFIERS"
+	desc = "SUPREMACIST_FANATIC_PURIFIERS_DESC"
+
+	fulfilled_effect = 10
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			has_valid_civic = civic_fanatic_purifiers
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_valid_civic = civic_fanatic_purifiers
+		}
+	}
+}
+
+demand = { # IMPERIALIST_FEDERATION
+	title = IMPERIALIST_FEDERATION
+	unfulfilled_title = IMPERIALIST_FEDERATION_NOT_MILITARIST
+	desc = "IMPERIALIST_FEDERATION_DESC"
+
+	fulfilled_effect = 5
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner.federation
+		has_federations_dlc = yes
+	}
+
+	trigger = {
+		owner.federation = { has_federation_type = military_federation }
+	}
+}
+
+demand = { # IMPERIALIST_FLEET_USAGE_HIGH
+	title = IMPERIALIST_FLEET_USAGE_HIGH
+	unfulfilled_title = IMPERIALIST_FLEET_USAGE_NOT_HIGH
+	desc = IMPERIALIST_FLEET_USAGE_HIGH_DESC
+
+	fulfilled_effect = 5
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				used_naval_capacity_percent > 0.75
+				is_at_war = yes
+			}
+		}
+	}
+
+	trigger = {
+		owner = { used_naval_capacity_percent > 1 }
+	}
+}
+
+demand = { # IMPERIALIST_FLEET_USAGE_LOW
+	title = IMPERIALIST_FLEET_USAGE_LOW
+	unfulfilled_title = IMPERIALIST_FLEET_USAGE_NOT_LOW
+	desc = IMPERIALIST_FLEET_USAGE_LOW_DESC
+
+	fulfilled_effect = 0.001
+	unfulfilled_effect = -10
+
+	potential = {
+		exists = owner
+		owner = {
+			used_naval_capacity_percent <= 0.75
+			is_at_war = no
+		}
+	}
+
+	trigger = {
+		owner = { used_naval_capacity_percent > 0.75 }
+	}
+}
+
+demand = { # "IMPERIALIST_UNDERLING"
+	title = "IMPERIALIST_UNDERLING"
+	unfulfilled_title = "IMPERIALIST_NOT_UNDERLING"
+	desc = "IMPERIALIST_UNDERLING_DESC"
+
+	unfulfilled_effect = -25
+	fulfilled_effect = 0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			has_overlord_dlc = no
+			is_subject = yes
+		}
+	}
+
+	trigger = {
+		owner = {
+			is_subject = no
+		}
+	}
+}
+
+demand = { # "IMPERIALIST_BULWARK"
+	title = "IMPERIALIST_BULWARK"
+	unfulfilled_title = "IMPERIALIST_NOT_BULWARK"
+	desc = "IMPERIALIST_BULWARK_DESC"
+
+	unfulfilled_effect = -25
+	fulfilled_effect = 0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			has_overlord_dlc = yes
+			is_subject = yes
+		}
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				is_subject = no
+				is_specialist_subject_type = { TYPE = bulwark }
+			}
+		}
+	}
+}
+
+demand = { # "IMPERIALIST_SLAYER"
+	title = "IMPERIALIST_SLAYER"
+	unfulfilled_title = "IMPRERIALIST_NOT_SLAYER"
+	desc = "IMPERIALIST_SLAYER_DESC"
+
+	fulfilled_effect = 5
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			OR = {
+				has_country_flag = killed_guardian
+				any_relation = { is_guardian_country = yes }
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_country_flag = killed_guardian
+		}
+	}
+}
+
+demand = { # "IMPERIALIST_MILITARY_APPLICATIONS"
+	title = "IMPERIALIST_MILITARY_APPLICATIONS"
+	unfulfilled_title = "IMPERIALIST_NO_MILITARY_APPLICATIONS"
+	desc = "IMPERIALIST_MILITARY_APPLICATIONS_DESC"
+
+	fulfilled_effect = 5
+	unfulfilled_effect = -0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			host_has_dlc = "Ancient Relics Story Pack"
+			has_technology = tech_arcane_deciphering
+			OR = {
+				has_modifier = artifact_find_military_application_army
+				has_modifier = artifact_find_military_application_shield_damage
+				has_modifier = artifact_find_military_application_armor_damage
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			OR = {
+				has_modifier = artifact_find_military_application_army
+				has_modifier = artifact_find_military_application_shield_damage
+				has_modifier = artifact_find_military_application_armor_damage
+			}
+		}
+	}
+}
+
+demand = { # "IMPERIALIST_PEACEFUL_APPLICATIONS"
+	title = "IMPERIALIST_PEACEFUL_APPLICATIONS"
+	unfulfilled_title = "IMPERIALIST_NO_PEACEFUL_APPLICATIONS"
+	desc = "IMPERIALIST_PEACEFUL_APPLICATIONS_DESC"
+
+	unfulfilled_effect = -5
+	fulfilled_effect = 0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			host_has_dlc = "Ancient Relics Story Pack"
+			has_technology = tech_arcane_deciphering
+			OR = {
+				has_modifier = artifact_find_peaceful_application_happy_bios
+				has_modifier = artifact_find_peaceful_application_consumer_goods
+				has_modifier = artifact_find_peaceful_application_amenities
+				has_modifier = artifact_find_peaceful_application_leader_improvement
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			NOR = {
+				has_modifier = artifact_find_peaceful_application_happy_bios
+				has_modifier = artifact_find_peaceful_application_consumer_goods
+				has_modifier = artifact_find_peaceful_application_amenities
+				has_modifier = artifact_find_peaceful_application_leader_improvement
+			}
+		}
+	}
+}
+
+demand = { # "XENOMILITARIST_BENEVOLENT_SUBJUGATION_POLICY"
+	title = "XENOMILITARIST_BENEVOLENT_SUBJUGATION_POLICY"
+	unfulfilled_title = "XENOMILITARIST_ADOPT_BENEVOLENT_SUBJUGATION_POLICY"
+	desc = "XENOMILITARIST_BENEVOLENT_SUBJUGATION_POLICY_DESC"
+
+	unfulfilled_effect = -0.001
+	fulfilled_effect = 5
+
+	potential = {
+		exists = owner
+		owner = {
+			is_subject = no
+			NOT = { has_policy_flag = oppressive_terms }
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_policy_flag = benevolent_terms
+		}
+	}
+}
+
+demand = { # "XENOMILITARIST_IMPERIALIST_OPPRESSIVE_SUBJUGATION_POLICY"
+	title = "XENOMILITARIST_OPPRESSIVE_SUBJUGATION_POLICY"
+	unfulfilled_title = "XENOMILITARIST_NO_OPPRESSIVE_SUBJUGATION_POLICY"
+	desc = "XENOMILITARIST_OPPRESSIVE_SUBJUGATION_POLICY_DESC"
+
+	fulfilled_effect = -5
+	unfulfilled_effect = 0.001
+
+	potential = {
+		exists = owner
+		owner = {
+			is_subject = no
+			NOT = { has_policy_flag = benevolent_terms }
+		}
+	}
+
+	trigger = {
+		owner = {
+			has_policy_flag = oppressive_terms
+		}
+	}
+}
+
+demand = { # Unplugged: Cyberize
+	title = IMPERIALIST_UNPLUGGED_CYBERIZE
+	unfulfilled_title = IMPERIALIST_UNPLUGGED_NOT_CYBERIZE
+	desc = IMPERIALIST_UNPLUGGED_CYBERIZE_DESC
+
+	unfulfilled_effect = -10
+	fulfilled_effect = 5
+
+	potential = {
+		exists = owner
+		owner = {
+			has_origin = origin_unplugged
+			NOT = { has_civic = civic_machine_cult }
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+				OR = {
+					AND = { # safely in the Cyberize stage
+						current_stage = unplugged_identity_stage_3
+						situation_monthly_progress > 0
+					}
+					AND = { # trending towards Cyberization and our Approach is aligned
+						situation_monthly_progress > 0.05
+						OR = {
+							current_situation_approach = situation_unplugged_identity_discourage_change
+							current_situation_approach = situation_unplugged_identity_embrace_opinion
+						}
+					}
+				}
+			}
+		}
+	}
+}
