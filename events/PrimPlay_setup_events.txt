@@ -11,7 +11,6 @@ country_event = {
 	is_triggered_only = yes
 	hide_window = yes
 	trigger = {
-		# exists = capital_scope
 		OR = {
 			has_origin = origin_primitive_player_pre_industrial_age
 			has_origin = origin_primitive_player_industrial_age
@@ -3732,6 +3731,154 @@ country_event = {
 			random_controlled_ship = {
 				limit = { is_arkship_ship = yes }
 				set_ship_flag = primitive_arkship_flag
+				
+				### Nomadic Starting System Effects ###
+				solar_system = {
+					random_system_planet = {
+						limit = { 
+							is_colony = no
+							OR = {
+								planet_size > 11
+								is_star_class = sc_black_hole
+								is_star_class = sc_neutron_star
+								is_star_class = sc_pulsar
+							}
+							OR = {
+								AND = {
+									is_colonizable = yes
+									NOT = { is_planet_class = pc_nuked  }
+								}
+								AND = {
+									host_has_dlc = "Infernals Species Pack"
+									is_planet_class = pc_molten
+								}
+								AND = {
+									host_has_dlc = "Apocalypse"
+									is_planet_class = pc_nuked 
+								}
+								is_planet_class = pc_barren 
+								is_planet_class = pc_barren_cold
+								is_planet_class = pc_toxic
+								is_planet_class = pc_frozen
+							}
+						}
+						if = {
+							limit = { 
+								OR = {
+									is_star_class = sc_black_hole
+									is_star_class = sc_neutron_star
+									is_star_class = sc_pulsar
+								}
+							}
+							change_pc = pc_crystal_habitat
+							add_modifier = { modifier = irradiated_wasteland }
+							set_planet_flag = pre_ftl_default	#Could change
+							generate_late_pre_ftls_on_planet = yes
+							last_created_country = {
+								if = { 
+									limit = { host_has_dlc = Federations }
+									set_origin = origin_void_dwellers
+								}
+							}
+							modify_species = {
+								species = this
+								add_trait = trait_void_dweller_1
+								add_traits_at_start_of_list = yes
+								ideal_planet_class = pc_habitat
+							}
+						}
+						else_if = { 
+							limit = { 
+								host_has_dlc = "Apocalypse"
+								is_planet_class = pc_nuked 
+							}
+							create_species = {
+								name = random
+								class = random_non_machine
+								portrait = random
+								namelist = random
+								traits = {
+									trait = trait_organic
+									trait = trait_survivor
+									trait = trait_resilient
+								}
+								homeworld = this
+							}
+							create_country = {
+								name = random
+								authority = random
+								civics = {
+									civic = civic_secret_of_fire
+									civic = civic_the_wheel
+								}
+								species = last_created_species
+								ethos = random
+								origin = "origin_post_apocalyptic"
+								flag = {
+									icon = {
+										category = "pre_ftl"
+										file = "preftl_bronze_age.dds"
+									}
+									background= {
+										category = "backgrounds"
+										file = "new_dawn.dds"
+									}
+									colors={
+										"turquoise"
+										"green"
+										"null"
+										"null"
+									}
+								}
+								type = primitive
+							}
+							last_created_country = {
+								set_country_flag = bronze_age
+								set_pre_ftl_age = bronze_age
+								set_graphical_culture = preindustrial_01
+							}
+							set_owner = last_created_country
+							set_capital = yes
+							create_pop_group = {
+								species = last_created_species
+								size = @bronze_age_pops
+							}
+							add_building = building_primitive_dwellings
+							add_building = building_stone_palace
+						}
+						else_if = { 
+							limit = { 
+								is_planet_class = pc_toxic 
+								planet_size > 11
+							}
+							change_pc = pc_continental 
+							reroll_deposits = yes
+							generate_subterranean_pre_ftls_on_planet = yes
+							add_deposit = d_ore_rich_caverns
+							add_deposit = d_ore_rich_caverns
+						}
+						else = { 
+							if = {
+								limit = { is_colonizable = no }
+								random_list = { 
+									11 = { change_pc = { class = pc_arid inherit_entity = no } } 
+									11 = { change_pc = { class = pc_desert inherit_entity = no } } 
+									11 = { change_pc = { class = pc_savannah inherit_entity = no } } 
+									11 = { change_pc = { class = pc_continental inherit_entity = no } } 
+									11 = { change_pc = { class = pc_tropical inherit_entity = no } } 
+									11 = { change_pc = { class = pc_ocean inherit_entity = no } } 
+									11 = { change_pc = { class = pc_tundra inherit_entity = no } } 
+									11 = { change_pc = { class = pc_arctic inherit_entity = no } } 
+									11 = { change_pc = { class = pc_alpine inherit_entity = no } } 
+									1 = { change_pc = { class = pc_gaia inherit_entity = no } }
+								}
+							}
+							set_planet_flag = pre_ftl_default	#Could change
+							generate_pre_ftls_on_planet = yes
+						}
+						set_name = random
+					}
+				}
 			}
 		}
 	}
