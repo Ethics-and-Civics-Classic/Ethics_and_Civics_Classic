@@ -8,13 +8,13 @@ inline_script = {
 
 # DEMAND: Faction Outraged (by a GalCom Resolution)
 inline_script = {
-	script = pop_faction_types/demand_faction_outraged
+	script = pop_faction_types/demands/outraged
 	FLAG = galactic_community_resolution_passed_commerce_repeal
 }
 
 # DEMAND: Faction Pleased (by a GalCom Resolution)
 inline_script = {
-	script = pop_faction_types/demand_faction_pleased
+	script = pop_faction_types/demands/pleased
 	FLAG = galcom_resolution_passed_commerce
 }
 
@@ -440,6 +440,50 @@ demand = { # "COMMERCIAL_PACTS"
 				limit = {
 					exists = this
 					root.owner = { has_commercial_pact = prev }
+				}
+			}
+		}
+	}
+}
+
+demand = { # Unplugged: Cyberize
+	title = TECHNOLOGIST_UNPLUGGED_CYBERIZE
+	unfulfilled_title = TECHNOLOGIST_UNPLUGGED_NOT_CYBERIZE
+	desc = TECHNOLOGIST_UNPLUGGED_CYBERIZE_DESC
+
+	unfulfilled_effect = -20
+	fulfilled_effect = 10
+
+	potential = {
+		exists = owner
+		owner = {
+			has_origin = origin_unplugged
+			NOR = { 
+				has_civic = civic_machine_cult
+				has_civic = civic_relentless_industrialists_machine_cult
+			}
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+				OR = {
+					AND = { # safely in the Cyberize stage
+						current_stage = unplugged_identity_stage_3
+						situation_monthly_progress > 0
+					}
+					AND = { # trending towards Cyberization and our Approach is aligned
+						situation_monthly_progress > 0.05
+						OR = {
+							current_situation_approach = situation_unplugged_identity_discourage_change
+							current_situation_approach = situation_unplugged_identity_embrace_opinion
+						}
+					}
 				}
 			}
 		}

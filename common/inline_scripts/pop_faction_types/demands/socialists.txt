@@ -6,12 +6,12 @@ inline_script = {
 }
 
 inline_script = {
-	script = pop_faction_types/demand_faction_outraged
+	script = pop_faction_types/demands/outraged
 	FLAG = galactic_community_resolution_passed_greatergood_repeal
 }
 
 inline_script = {
-	script = pop_faction_types/demand_faction_pleased
+	script = pop_faction_types/demands/pleased
 	FLAG = galactic_community_resolution_passed_greatergood
 }
 
@@ -321,6 +321,50 @@ demand = { # "NO_PRIVATE_MEDICINE"
 		owner = {
 			NOR = {
 				has_policy_flag = private_healthcare
+			}
+		}
+	}
+}
+
+demand = { # Unplugged: De-Cyberize (Machine Cult Exempt)
+	title = TRADITIONALIST_UNPLUGGED_DECYBERIZE
+	unfulfilled_title = TRADITIONALIST_UNPLUGGED_NOT_DECYBERIZE
+	desc = TRADITIONALIST_UNPLUGGED_DECYBERIZE_DESC
+
+	unfulfilled_effect = -20
+	fulfilled_effect = 10
+
+	potential = {
+		exists = owner
+		owner = {
+			has_origin = origin_unplugged
+			NOR = {
+				has_valid_civic = civic_machine_cult
+				has_valid_civic = civic_relentless_industrialists_machine_cult
+			}
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+			}
+		}
+	}
+
+	trigger = {
+		owner = {
+			any_situation = {
+				is_situation_type = situation_unplugged_identity
+				OR = {
+					AND = { # safely in the De-Cyberize stage
+						current_stage = unplugged_identity_stage_1
+						situation_monthly_progress < 0
+					}
+					AND = { # trending towards De-Cyberization and our Approach is aligned
+						situation_monthly_progress < 0.05
+						OR = {
+							current_situation_approach = situation_unplugged_identity_discourage_change
+							current_situation_approach = situation_unplugged_identity_embrace_opinion
+						}
+					}
+				}
 			}
 		}
 	}

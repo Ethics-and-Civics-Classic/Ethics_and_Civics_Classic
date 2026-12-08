@@ -8,14 +8,37 @@ inline_script = {
 
 # DEMAND: Faction Outraged (by a GalCom Resolution)
 inline_script = {
-	script = pop_faction_types/demand_faction_outraged
+	script = pop_faction_types/demands/outraged
 	FLAG = galcom_resolution_passed_anti_imperialist
 }
 
 # DEMAND: Faction Pleased (by a GalCom Resolution)
 inline_script = {
-	script = pop_faction_types/demand_faction_pleased
+	script = pop_faction_types/demands/pleased
 	FLAG = galcom_resolution_passed_pro_imperialist
+}
+
+demand = { # "MARTIAL_BROTHERHOOD"
+	title = "MARTIAL_BROTHERHOOD"
+	unfulfilled_title = "MARTIAL_BROTHERHOOD"
+	desc = "MARTIAL_BROTHERHOOD_DESC"
+
+	fulfilled_effect = 10
+
+	potential = {
+		exists = owner
+		owner = {
+			has_valid_civic = civic_martial_brotherhood
+		}
+	}
+
+	trigger = {
+		owner = { 
+			OR = {
+				has_valid_civic = civic_martial_brotherhood
+			}
+		}
+	}
 }
 
 demand = { # "IMPERIALIST_MILITARY_FEDERATION"
@@ -40,29 +63,6 @@ demand = { # "IMPERIALIST_MILITARY_FEDERATION"
 				has_federation_type = military_federation
 			}
 
-		}
-	}
-}
-
-demand = { # "MARTIAL_BROTHERHOOD"
-	title = "MARTIAL_BROTHERHOOD"
-	unfulfilled_title = "MARTIAL_BROTHERHOOD"
-	desc = "MARTIAL_BROTHERHOOD_DESC"
-
-	fulfilled_effect = 10
-
-	potential = {
-		exists = owner
-		owner = {
-			has_valid_civic = civic_martial_brotherhood
-		}
-	}
-
-	trigger = {
-		owner = { 
-			OR = {
-				has_valid_civic = civic_martial_brotherhood
-			}
 		}
 	}
 }
@@ -497,7 +497,10 @@ demand = { # Unplugged: Cyberize
 		exists = owner
 		owner = {
 			has_origin = origin_unplugged
-			NOT = { has_civic = civic_machine_cult }
+			NOR = { 
+				has_civic = civic_machine_cult
+				has_civic = civic_relentless_industrialists_machine_cult
+			}
 			any_situation = {
 				is_situation_type = situation_unplugged_identity
 			}
