@@ -23,7 +23,15 @@ generate_home_planet_final_pass = {
 			if = {
 				limit = {
 					NOR = {
-						has_valid_civic = civic_permanent_employment
+						AND = {
+							any_owned_pop_group = {
+								NOR = { 
+									pop_group_has_trait = trait_clone_soldier_infertile					#Cog Note - Conditioned origin_clone_army not to resurrect zombies
+									pop_group_has_trait = trait_clone_soldier_infertile_full_potential	#Cog Note - Conditioned origin_clone_army not to resurrect zombies
+								}
+							}
+							has_valid_civic = civic_permanent_employment
+						}
 						has_valid_civic = civic_machine_servitor
 						has_valid_civic = civic_machine_assimilator
 						has_valid_civic = civic_hive_bodysnatcher
@@ -722,15 +730,30 @@ generate_start_pops = {
 	if = {
 		limit = {
 			owner = {
-				has_civic = civic_permanent_employment
+				#NOR= {
+				#	has_origin = origin_clone_army #Cog Note - Conditioned not to resurrect zombies
+				#	has_civic = PrimPlayer_civic_barbaric_despoilers_khan #Due to origin_clone_army - Conditioned not to resurrect zombies
+				#	has_civic = civic_barbaric_despoilers_khan #Due to origin_clone_army - Conditioned not to resurrect zombies
+				#}
+				has_valid_civic = civic_permanent_employment
 			}
 		}
 		while = {
 			count = 4
-			random_owned_pop_group = { kill_single_pop = yes }
-		}
-		create_zombie_pop_group = {
-			SIZE = 400
+			random_owned_pop_group = {
+				limit = {
+					NOR = { 
+						pop_group_has_trait = trait_clone_soldier_infertile
+						pop_group_has_trait = trait_clone_soldier_infertile_full_potential
+					}
+				}
+				kill_single_pop = yes
+				PREV = {
+					create_zombie_pop_group = {
+						SIZE = 400
+					}
+				}
+			}
 		}
 	}
 
@@ -2242,4 +2265,257 @@ nomad_country_initial_setup_effect = {
 	country_event = {
 		id = nomads.50
 	}
+}
+
+
+### Origins
+
+void_dweller_home_planet_setup = {
+	optimize_memory
+	planet = {
+		set_carrier_flag = habitat_level_2
+		set_timed_carrier_flag = {
+			flag = ignore_ai_building_limitations
+			days = 1
+		}
+	}
+	owner = {
+		save_event_target_as = void_dweller_owner
+		give_technology = {
+			tech = tech_habitat_1
+			message = no
+		}
+		add_research_option = tech_habitat_2
+	}
+	solar_system = {
+		random_system_planet = {
+			limit = { has_planet_flag = habitat_1_planet }
+			save_event_target_as = habitat_1_planet
+			solar_system = {
+				spawn_orbital_effect = {
+					TYPE = major
+					HABITAT_OWNER = event_target:void_dweller_owner
+					TARGET_PLANET = event_target:habitat_1_planet
+				}
+			}
+		}
+		random_system_planet = {
+			limit = { has_planet_flag = habitat_2_planet }
+			save_event_target_as = habitat_2_planet
+			solar_system = {
+				spawn_orbital_effect = {
+					TYPE = major
+					HABITAT_OWNER = event_target:void_dweller_owner
+					TARGET_PLANET = event_target:habitat_2_planet
+				}
+			}
+		}
+		random_system_planet = {
+			limit = { has_planet_flag = habitat_3_planet }
+			save_event_target_as = habitat_3_planet
+			solar_system = {
+				spawn_orbital_effect = {
+					TYPE = major
+					HABITAT_OWNER = event_target:void_dweller_owner
+					TARGET_PLANET = event_target:habitat_3_planet
+				}
+			}
+		}
+		if = {
+			limit = {
+				event_target:void_dweller_owner = {
+					is_lithoid_or_infernal_empire = yes
+				}
+			}
+			random_system_planet = {
+				limit = {
+					has_deposit = no
+					can_have_mineral_deposits = yes
+				}
+				add_deposit = d_minerals_4
+				set_planet_flag = mining_planet
+			}
+		}
+		every_system_planet = {
+			limit = { has_planet_flag = mining_planet }
+			create_mining_station = { owner = event_target:void_dweller_owner }
+		}
+		# Change starting pre-scripted ideal into inhabitable worlds
+		# First pre-sripted is a research system
+		closest_system = {
+			limit = { has_star_flag = neighbor_t1_first_colony }
+			set_star_flag = ideal_habitat_t1
+			max_steps = 3
+			convert_to_research_system_effect = yes
+		}
+		# Second pre-sripted is a resource system
+		closest_system = {
+			limit = { has_star_flag = neighbor_t2_second_colony }
+			set_star_flag = ideal_habitat_t2
+			max_steps = 6
+			convert_to_resource_system_effect = yes
+		}
+	}
+	event_target:habitat_1_planet = {
+		set_planet_flag = habitat@PREV
+	}
+	owner = {
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						is_lithoid_empire = no
+						is_mechanical_species = no
+						is_infernal_empire = no
+					}
+					is_catalytic_empire = yes
+					country_uses_bio_ships = yes
+				}
+			}
+			root.solar_system.starbase = {
+				remove_starbase_building = {
+					slot = 1
+				}
+				set_starbase_building = {
+					slot = 1
+					building = hydroponics_bay
+				}
+			}
+		}
+		if = {
+			limit = {
+				has_valid_civic = civic_private_healthcare_corporate
+			}
+			give_technology = { message = no tech = tech_frontier_health }
+			add_research_option = tech_subdermal_stimulation
+		}
+	}
+
+	if = { # First we generate pops for empires without strange pop starts
+		limit = {
+			owner = {
+				NOR = {
+					is_eager_explorer_empire = yes
+					has_valid_civic = civic_machine_servitor
+					has_valid_civic = civic_machine_assimilator
+					has_valid_civic = civic_hive_bodysnatcher
+				}
+			}
+		}
+		if = {
+			limit = { owner = { is_tankbound_empire = yes } }
+			create_pop_group = {
+				size = 800
+				species = owner_main_species
+			}
+		}
+		else = {
+			create_pop_group = {
+				size = 2800
+				species = owner_main_species
+			}
+		}
+	}
+	else_if = { # Then we generate pops for eager explorer empires
+		limit = {
+			owner = {
+				is_eager_explorer_empire = yes
+			}
+		}
+		if = { #if they have a secondary species spawn that now
+			limit = {
+				owner = {
+					OR = {
+						has_valid_civic = civic_machine_servitor
+						has_valid_civic = civic_machine_assimilator
+						has_valid_civic = civic_hive_bodysnatcher
+					}
+				}
+			}
+			generate_civic_secondary_pops = yes
+		}
+		while = {
+			limit = { pop_amount < 1800 }
+			create_pop_group = {
+				species = owner_main_species
+			}
+		}
+	}
+	else = { # Now we should only have secondary species generating empires left in this chain so spawn the rest
+		generate_civic_secondary_pops = yes
+		while = {
+			limit = { pop_amount < 2800 }
+			create_pop_group = {
+				species = owner_main_species
+			}
+		}
+	}
+	if = {
+		limit = {
+			owner = {
+				is_hive_empire = yes
+			}
+		}
+		create_pop_group = {
+			size = 500
+			species = owner_main_species
+		}
+	}
+
+	# Civilians
+	while = {
+		count = @civilians_counter
+		create_pop_group = {
+			size = @civilians_gamestart
+			species = owner_main_species
+		}
+	}
+
+	if = {
+		limit = {
+			owner = {
+				#NOR= {
+				#	has_origin = origin_clone_army #Cog Note - Conditioned not to resurrect zombies
+				#	has_civic = PrimPlayer_civic_barbaric_despoilers_khan #Due to origin_clone_army - Conditioned not to resurrect zombies
+				#	has_civic = civic_barbaric_despoilers_khan #Due to origin_clone_army - Conditioned not to resurrect zombies
+				#}
+				any_owned_pop_group = {
+					NOR = { 
+						pop_group_has_trait = trait_clone_soldier_infertile
+						pop_group_has_trait = trait_clone_soldier_infertile_full_potential
+					}
+				}
+				has_valid_civic = civic_permanent_employment
+			}
+		}
+		while = {
+			count = 4
+			weighted_random_owned_pop_group = {
+				limit = {
+					is_pop_category = worker
+					is_robotic_species = no
+					NOR = { 
+						pop_group_has_trait = trait_clone_soldier_infertile
+						pop_group_has_trait = trait_clone_soldier_infertile_full_potential
+					}
+				}
+				modify_species = {
+					species = this
+					add_trait = trait_zombie
+					add_traits_at_start_of_list = yes
+				}
+				if = {
+					limit = {
+						has_trait = trait_syncretic_proles
+					}
+					modify_species = {
+						species = this
+						remove_trait = trait_syncretic_proles
+					}
+				}
+			}
+		}
+	}
+
+	void_dweller_home_planet_districts_setup = yes
 }

@@ -12,6 +12,64 @@
 #	}
 #
 
+create_zombie_pop_group = {
+	weighted_random_owned_pop_group = {
+		limit = {
+			NOT = { has_trait = trait_hive_mind }
+			NOT = { has_trait = trait_zombie }
+			NOT = { has_trait = trait_clone_soldier_infertile }					#Cog Note - Conditioned origin_clone_army not to resurrect zombies
+			NOT = { has_trait = trait_clone_soldier_infertile_full_potential }	#Cog Note - Conditioned origin_clone_army not to resurrect zombies
+			is_robot_pop_group = no
+			# Forever Cruise: only zombify crew species, not passengers
+			OR = {
+				owner = { NOT = { has_origin = origin_forever_cruise } }
+				has_citizenship_type = { country = owner type = citizenship_cruise_crew }
+			}
+		}
+		save_event_target_as = old_pop_group
+		species = {
+			save_event_target_as = old_species
+		}
+		PREV = {
+			if = {
+				limit = {
+					NOT = {
+						any_galaxy_species = {
+							has_species_flag = zombie_species_of_species@event_target:old_species
+						}
+					}
+				}
+				event_target:old_species = {
+					modify_species = {
+						species = this
+						add_trait = trait_zombie
+						remove_trait = trait_nerve_stapled
+						remove_trait = trait_syncretic_proles
+						effect = {
+							set_species_flag = zombie_species_of_species@event_target:old_species
+							save_event_target_as = target_species
+						}
+					}
+				}
+			}
+			else = {
+				random_galaxy_species = {
+					limit = {
+						has_species_flag = zombie_species_of_species@event_target:old_species
+					}
+					save_event_target_as = target_species
+				}
+			}
+			create_pop_group = {
+				pop_group = event_target:old_pop_group
+				species = event_target:target_species
+				size = $SIZE$
+				category = worker
+			}
+		}
+	}
+}
+
 ######################
 # "Overlord" Enclaves
 ######################
