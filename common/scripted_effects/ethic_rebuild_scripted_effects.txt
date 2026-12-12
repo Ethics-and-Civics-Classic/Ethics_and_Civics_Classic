@@ -557,6 +557,13 @@ upgrade_pirate_mercenary_starbase = {
 		}
 		delete_fleet = this
 	}
+	
+	random_owned_fleet = {
+		limit = {
+			is_ship_size = enclave_pirate_mercenary_arkship
+		}
+		#Does Nothing, WIP
+	}
 	set_timed_country_flag = { flag = upgraded_station years = 1 }
 	set_saved_date = {
 		key = upgraded_station_timer
@@ -797,20 +804,92 @@ create_pirate_mercenary_enclave_country = {
 				else = { 
 					set_graphical_culture = pirate_01
 				}
-				create_fleet = {
-					settings = { spawn_debris = no }
-					effect = {
-						set_owner = prev
-						create_ship = {
-							name = random
-							design = "NAME_Pirate_Mercenary_Enclave_Station"
-							graphical_culture = pirate_01
+				if = { 
+					limit = { 
+						ROOT = { 
+							is_scope_type = fleet	#Just incase this is used while not in a fleet scope
+							has_fleet_flag = mercenary_enclave_creator_selected_nomad 
 						}
-						set_location = {
-							target = event_target:mercenary_enclave_planet
-							distance = 90
+					}
+					create_fleet = {
+						name = "NAME_Enclave_Pirate_Mercenary_Arkship"
+						settings = { spawn_debris = no }
+						effect = {
+							set_owner = prev
+							create_ship = {
+								name = random
+								design = NAME_Enclave_Pirate_Mercenary_Arkship
+								effect = {
+									set_graphical_culture = military_arkship
+									starbase = {
+										set_starbase_module = {
+											slot = 1
+											module = arkship_engineering_bay
+										}
+										set_starbase_module = {
+											slot = 2
+											module = arkship_docking_bay
+										}
+										set_starbase_building = {
+											slot = 1
+											building = arkship_armor
+										}
+										set_starbase_building = {
+											slot = 2
+											building = arkship_shield
+										}
+										set_starbase_building = {
+											slot = 3
+											building = arkship_armor
+										}
+										set_starbase_building = {
+											slot = 4
+											building = arkship_shield
+										}
+									}
+								}
+							}
+							set_location = {
+								target = root
+								distance = 90
+							}
+							save_global_event_target_as = champions_forge_enclave_fleet
 						}
-						save_event_target_as = mercenary_enclave_station
+					}
+					every_owned_ship = { 
+						limit = { is_arkship_ship = yes }
+						Colony? = { 
+							save_event_target_as = mercenary_enclave_planet
+							set_carrier_flag = mercenary_enclave_planet
+						}
+					}
+					create_leader = {
+						class = commander
+						species = this
+						name = random
+						skill = 5
+					}
+					set_leader = last_created_leader
+					ROOT = { 
+						remove_fleet_flag = mercenary_enclave_creator_selected_nomad 
+					}
+				}
+				else = {
+					create_fleet = {
+						settings = { spawn_debris = no }
+						effect = {
+							set_owner = prev
+							create_ship = {
+								name = random
+								design = "NAME_Pirate_Mercenary_Enclave_Station"
+								graphical_culture = pirate_01
+							}
+							set_location = {
+								target = event_target:mercenary_enclave_planet
+								distance = 90
+							}
+							save_event_target_as = mercenary_enclave_station
+						}
 					}
 				}
 				give_technology = { tech = tech_pirate_leaders message = no }

@@ -3723,7 +3723,7 @@ fleet_event = {
 				}
 			} 
 		}
-		text = "EaC_civic_mechanic_events.2.desc"
+		text = "EaC_civic_mechanic_events.2.desc.pirate"
 	}
 	desc = {
 		trigger = {
@@ -4095,6 +4095,96 @@ fleet_event = {
 
 		ai_chance = {
 			factor = 1000
+			modifier = {
+				factor = 0
+				owner = {
+					has_ethic = ethic_fanatic_pacifist
+				}
+			}
+			modifier = {
+				factor = 0.1
+				owner = {
+					has_ethic = ethic_pacifist
+				}
+			}
+			modifier = {
+				factor = 5
+				owner = {
+					has_ethic = ethic_militarist
+				}
+			}
+			modifier = {
+				factor = 10
+				owner = {
+					has_ethic = ethic_fanatic_militarist
+				}
+			}
+			modifier = {
+				factor = 5
+				owner = {
+					is_megacorp = yes
+				}
+			}
+		}
+	}
+	
+	option = {
+		name = EaC_civic_mechanic_events.2.a.nomadic
+		custom_tooltip = "EaC_civic_mechanic_events.2.a.nomadic.tooltip"
+		trigger = { 
+			host_has_dlc = "Nomads"
+			owner = { 
+				has_civic = civic_military_dictatorship_corporate 
+			} 
+		}
+		allow = {
+			is_merc_enclave_founding_allowed = yes
+			owner = {
+				if = {
+					limit = {
+						country_uses_bio_ships = yes
+					}
+					resource_stockpile_compare = { resource = food value >= 1500 }
+				}
+				else = {
+				resource_stockpile_compare = { resource = energy value >= 1500 }
+				nomad_can_afford_enclave_cost = { COST = 1500 }
+				}
+				resource_stockpile_compare = { resource = alloys value >= 2000 }
+				resource_stockpile_compare = { resource = influence value >= 100 }
+			}
+		}
+		owner = {
+			if = {
+				limit = {
+					country_uses_bio_ships = yes
+				}
+				add_resource = {
+					food = -1500
+				}
+			}
+			else = {
+			add_resource = {
+				energy = -1500
+				}
+			}
+			add_resource = {
+				alloys = -2000
+				influence = -100
+			}
+		}
+
+		hidden_effect = {
+			owner = {
+				set_country_flag = tutorial_met_mercenary_enclave
+				set_country_flag = formed_mercenaries
+			}
+			set_fleet_flag = mercenary_enclave_creator_selected_nomad
+			fleet_event = { id = EaC_civic_mechanic_events.21 }
+		}
+
+		ai_chance = {
+			factor = 2000
 			modifier = {
 				factor = 0
 				owner = {
@@ -4785,29 +4875,39 @@ fleet_event = {
 			save_event_target_as = mercenary_enclave_leader
 		}
 		# Set up the enclave starbase
-		solar_system = {
-			set_star_flag = enclave
-			set_star_flag = EaC_civic_mechanic_events.pirate_enclave.star_flag
-			set_star_flag = mercenary_enclave_system
-			# Set up on a moon only if an asteroid isn't available
-			if = {
-				limit = {
-					count_system_planet = {
-						count < 1
-						limit = { is_asteroid = yes }
+		if = {
+			limit = { has_fleet_flag = mercenary_enclave_creator_selected_nomad }
+			#solar_system = {
+			#	set_star_flag = enclave												#Cog Note - does not get used by Arkship Version (Breaks things maybe)
+			#	set_star_flag = EaC_civic_mechanic_events.pirate_enclave.star_flag	#Established on_enter_system on_action
+			#	set_star_flag = mercenary_enclave_system							#Established on_enter_system on_action
+			#}
+		}
+		else = { 
+			solar_system = {
+				set_star_flag = enclave
+				set_star_flag = EaC_civic_mechanic_events.pirate_enclave.star_flag
+				set_star_flag = mercenary_enclave_system
+				# Set up on a moon only if an asteroid isn't available
+				if = {
+					limit = {
+						count_system_planet = {
+							count < 1
+							limit = { is_asteroid = yes }
+						}
+					}
+					random_system_planet = {
+						limit = { is_moon = yes }
+						save_event_target_as = mercenary_enclave_planet
+						set_carrier_flag = mercenary_enclave_planet
 					}
 				}
-				random_system_planet = {
-					limit = { is_moon = yes }
-					save_event_target_as = mercenary_enclave_planet
-					set_carrier_flag = mercenary_enclave_planet
-				}
-			}
-			else = {
-				random_system_planet = {
-					limit = { is_asteroid = yes }
-					save_event_target_as = mercenary_enclave_planet
-					set_carrier_flag = mercenary_enclave_planet
+				else = {
+					random_system_planet = {
+						limit = { is_asteroid = yes }
+						save_event_target_as = mercenary_enclave_planet
+						set_carrier_flag = mercenary_enclave_planet
+					}
 				}
 			}
 		}
@@ -4966,7 +5066,7 @@ country_event = { # Flag the enclave creator for enclave capacity purposes
 	}
 }
 
-# Merc Enclave Destroyed (HIDDEN)
+# Merc Enclave Destroyed (HIDDEN)	#Needs to be conditioned for Arkship too
 country_event = {
 	id = EaC_civic_mechanic_events.23
 	hide_window = yes
@@ -4977,7 +5077,7 @@ country_event = {
 			is_country_type = enclave_mercenary
 			has_civic = civic_pirate_mercenary_enclave
 			fromfrom = {
-				is_ship_size = enclave_pirate_mercenary_station
+				OR = { is_ship_size = enclave_pirate_mercenary_station is_ship_size = enclave_pirate_mercenary_arkship }
 			}
 		}
 	}
@@ -5027,7 +5127,7 @@ country_event = { # After enclave destruction, give back enclave cap
 	}
 }
 
-country_event = { # Merc Destroyed (Destroyer)
+country_event = { # Merc Destroyed (Destroyer)	#Needs to be flavored for if Arkship dies too
 	id = EaC_civic_mechanic_events.25
 	title = "EaC_civic_mechanic_events.25"
 	desc = "EaC_civic_mechanic_events.25.desc"
@@ -5050,7 +5150,7 @@ country_event = { # Merc Destroyed (Destroyer)
 	}
 }
 
-country_event = { # Merc Destroyed
+country_event = { # Merc Destroyed #Needs to be flavored for if Arkship dies too
 	id = EaC_civic_mechanic_events.26
 	title = "EaC_civic_mechanic_events.25"
 	desc = "EaC_civic_mechanic_events.26.desc"
@@ -5091,8 +5191,8 @@ country_event = {
 		is_country_type = enclave_mercenary
 		has_civic = civic_pirate_mercenary_enclave
 		OR = {
-			fromfrom = { is_ship_size = enclave_pirate_mercenary_station }
-			fromfromfrom = { is_ship_size = enclave_pirate_mercenary_station }
+			fromfrom = { OR = { is_ship_size = enclave_pirate_mercenary_station is_ship_size = enclave_pirate_mercenary_arkship } }
+			fromfromfrom = { OR = { is_ship_size = enclave_pirate_mercenary_station is_ship_size = enclave_pirate_mercenary_arkship } }
 		}
 	}
 
@@ -5105,6 +5205,12 @@ country_event = {
 			solar_system = {
 				save_event_target_as = mercenary_home_system
 			}
+		}
+		random_owned_fleet = {
+			limit = {
+				is_ship_size = enclave_pirate_mercenary_arkship
+			}
+			save_event_target_as = mercenary_home_arkship
 		}
 		random_owned_fleet = {
 			limit = {
@@ -5449,33 +5555,52 @@ country_event = {
 			species = {
 				save_event_target_as = mercenary_enclave_species
 			}
-			random_owned_fleet = {
-				limit = {
-					is_ship_size = enclave_pirate_mercenary_station
-				}
-				solar_system = {
+			if = { 
+				limit = { any_owned_fleet = { is_ship_size = enclave_pirate_mercenary_arkship } }
+				random_owned_fleet = {
+					limit = {
+						is_ship_size = enclave_pirate_mercenary_arkship
+					}
 					save_event_target_as = mercenary_enclave_system
 					if = {
 						limit = {
-							exists = space_owner
+							owner = { is_subject = yes }
 						}
-						space_owner = {
+						overlord = {
 							save_event_target_as = mercenary_patron
 						}
 					}
-					if = {
-						limit = {
-							any_starbase_in_system = {
-								is_waystation_starbase = yes
-								owner = { is_nomadic = yes }
+				}
+			}
+			else = {
+				random_owned_fleet = {
+					limit = {
+						is_ship_size = enclave_pirate_mercenary_station
+					}
+					solar_system = {
+						save_event_target_as = mercenary_enclave_system
+						if = {
+							limit = {
+								exists = space_owner
+							}
+							space_owner = {
+								save_event_target_as = mercenary_patron
 							}
 						}
-						random_starbase_in_system = {
+						if = {
 							limit = {
-								is_waystation_starbase = yes
-								owner = { is_nomadic = yes }
+								any_starbase_in_system = {
+									is_waystation_starbase = yes
+									owner = { is_nomadic = yes }
+								}
 							}
-							owner = { save_event_target_as = mercenary_nomad_patron }
+							random_starbase_in_system = {
+								limit = {
+									is_waystation_starbase = yes
+									owner = { is_nomadic = yes }
+								}
+								owner = { save_event_target_as = mercenary_nomad_patron }
+							}
 						}
 					}
 				}
@@ -5500,6 +5625,9 @@ country_event = {
 		trigger = {
 			is_hostile = event_target:mercenary_enclave_country
 			# NOT = { is_homicidal = yes }
+			event_target:mercenary_enclave_country = {
+				NOT = { any_owned_fleet = { is_ship_size = enclave_pirate_mercenary_arkship } }
+			}
 		}
 		allow = {
 			resource_stockpile_compare = {
@@ -5539,6 +5667,70 @@ country_event = {
 				limit = {
 					is_in_combat = yes
 					solar_system = { is_same_value = event_target:mercenary_enclave_system }
+				}
+				clear_fleet_actions = this
+				queue_actions = {
+					repeat = {
+						max_iterations = 1
+						find_closest_planet = {
+							found_planet = {
+								orbit_planet = this
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	
+	# Hostility options (For Arkship Pirates)
+	option = {
+		name = EaC_civic_mechanic_events.205.i
+		trigger = {
+			is_hostile = event_target:mercenary_enclave_country
+			# NOT = { is_homicidal = yes }
+			event_target:mercenary_enclave_country = {
+				any_owned_fleet = { is_ship_size = enclave_pirate_mercenary_arkship }
+			}
+		}
+		allow = {
+			resource_stockpile_compare = {
+				resource = energy
+				value >= 2500
+			}
+			nomad_can_afford_enclave_cost = { COST = 2500 }
+		}
+		add_resource = {
+			energy = -2500
+		}
+		hidden_effect = {
+			event_target:mercenary_enclave_country = {
+				set_faction_hostility = {
+					target = root
+					set_neutral = yes
+				}
+				every_owned_fleet = {
+					limit = {
+						is_in_combat = yes
+						solar_system = { any_fleet_in_system = { is_same_value = event_target:mercenary_enclave_system } }
+					}
+					clear_fleet_actions = this
+					queue_actions = {
+						repeat = {
+							max_iterations = 1
+							find_closest_planet = {
+								found_planet = {
+									orbit_planet = this
+								}
+							}
+						}
+					}
+				}
+			}
+			every_owned_fleet = {
+				limit = {
+					is_in_combat = yes
+					solar_system = { any_fleet_in_system = { is_same_value = event_target:mercenary_enclave_system } }
 				}
 				clear_fleet_actions = this
 				queue_actions = {
@@ -6995,6 +7187,15 @@ country_event = {
 				}
 			}
 		}
+		random_owned_fleet = {
+			limit = {
+				prev = { is_subject = yes }
+				is_ship_size = enclave_pirate_mercenary_arkship
+			}
+			overlord = {
+				save_event_target_as = mercenary_patron
+			}
+		}
 		root = {
 			save_event_target_as = mercenary_enclave_country
 		}
@@ -7504,7 +7705,7 @@ country_event = {
 		}
 		#random_owned_fleet = {
 		#	limit = {
-		#		is_ship_size = enclave_pirate_mercenary_station
+		#		OR = { is_ship_size = enclave_pirate_mercenary_station is_ship_size = enclave_pirate_mercenary_arkship }
 		#	}
 		#	solar_system = {
 		#		save_event_target_as = mercenary_home_system
@@ -9144,55 +9345,115 @@ event = {
 			save_event_target_as = mercenary_enclave_country
 			# Check if the patron is a player to give them a chance at a counteroffer
 			if = {
-				limit = {
+				limit = { 
 					event_target:mercenary_enclave_country = {
 						any_owned_fleet = {
-							is_ship_size = enclave_pirate_mercenary_station
-							solar_system = {
-								exists = space_owner
-								space_owner = {
-									is_ai = yes
-								}
+							is_ship_size = enclave_pirate_mercenary_arkship
+						}
+						is_subject = yes
+					}
+				}
+				if = {
+					limit = {
+						event_target:mercenary_enclave_country = {
+							overlord = {
+								is_ai = yes
+							}
+						}
+					}
+					# Khan hires only the main fleet
+					ordered_controlled_fleet = {
+						limit = {
+							is_ship_class = shipclass_military
+							is_leased = no
+						}
+						position = 0
+						order_by = trigger:fleet_power
+						save_event_target_as = mercenary_fleet
+					}
+					event_target:mercenary_fleet = {
+						give_fleet = { controller = event_target:khan_country days = 1510 }
+						set_name = {
+							key = NAME_Mercenary_Fleet
+							variable_string = "[event_target:mercenary_enclave_country.GetName]"
+						}
+						auto_follow_fleet = {
+							target = event_target:khan_fleet
+						}
+					}
+					set_country_flag = mercenary_enclave_rented_fleet
+				}
+				else = {
+					event_target:mercenary_enclave_country = {
+						random_owned_fleet = {
+							limit = {
+								is_ship_size = enclave_pirate_mercenary_arkship
+								#exists = solar_system	#Cog Note - Not sure this check is needed
+							}
+							overlord = {
+								country_event = { id = EaC_civic_mechanic_events.2050 }
 							}
 						}
 					}
 				}
-				# Khan hires only the main fleet
-				ordered_controlled_fleet = {
-					limit = {
-						is_ship_class = shipclass_military
-						is_leased = no
-					}
-					position = 0
-					order_by = trigger:fleet_power
-					save_event_target_as = mercenary_fleet
-				}
-				event_target:mercenary_fleet = {
-					give_fleet = { controller = event_target:khan_country days = 1510 }
-					set_name = {
-						key = NAME_Mercenary_Fleet
-						variable_string = "[event_target:mercenary_enclave_country.GetName]"
-					}
-					auto_follow_fleet = {
- 						target = event_target:khan_fleet
-					}
-				}
-				set_country_flag = mercenary_enclave_rented_fleet
 			}
-			else = {
-				event_target:mercenary_enclave_country = {
-					random_owned_fleet = {
-						limit = {
+			else_if = {
+				limit = { 
+					event_target:mercenary_enclave_country = {
+						any_owned_fleet = {
 							is_ship_size = enclave_pirate_mercenary_station
-							exists = solar_system
 						}
-						solar_system = {
-							if = {
-								limit = {
+					}
+				}
+				if = {
+					limit = {
+						event_target:mercenary_enclave_country = {
+							any_owned_fleet = {
+								solar_system = {
 									exists = space_owner
+									space_owner = {
+										is_ai = yes
+									}
 								}
-								space_owner = {
-									country_event = { id = EaC_civic_mechanic_events.2050 }
+							}
+						}
+					}
+					# Khan hires only the main fleet
+					ordered_controlled_fleet = {
+						limit = {
+							is_ship_class = shipclass_military
+							is_leased = no
+						}
+						position = 0
+						order_by = trigger:fleet_power
+						save_event_target_as = mercenary_fleet
+					}
+					event_target:mercenary_fleet = {
+						give_fleet = { controller = event_target:khan_country days = 1510 }
+						set_name = {
+							key = NAME_Mercenary_Fleet
+							variable_string = "[event_target:mercenary_enclave_country.GetName]"
+						}
+						auto_follow_fleet = {
+							target = event_target:khan_fleet
+						}
+					}
+					set_country_flag = mercenary_enclave_rented_fleet
+				}
+				else = {
+					event_target:mercenary_enclave_country = {
+						random_owned_fleet = {
+							limit = {
+								exists = solar_system
+							}
+							solar_system = {
+								if = {
+									limit = {
+										exists = space_owner
+									}
+									space_owner = {
+										country_event = { id = EaC_civic_mechanic_events.2050 }
+									}
 								}
 							}
 						}
@@ -9455,7 +9716,7 @@ country_event = {
 			solar_system = {
 				NOT = {
 					any_ship_in_system = {
-						is_ship_size = enclave_pirate_mercenary_station
+						OR = { is_ship_size = enclave_pirate_mercenary_station is_ship_size = enclave_pirate_mercenary_arkship }
 					}
 				}
 			}
@@ -9465,7 +9726,7 @@ country_event = {
 	immediate = {
 		random_owned_fleet = {
 			limit = {
-				is_ship_size = enclave_pirate_mercenary_station
+				OR = { is_ship_size = enclave_pirate_mercenary_station is_ship_size = enclave_pirate_mercenary_arkship }
 			}
 			save_event_target_as = mercenary_enclave_station
 		}
@@ -9930,7 +10191,7 @@ carrier_event = {
 	}
 
 	option = {
-		#name = EaC_civic_mechanic_events.2.a
+		#name = EaC_civic_mechanic_events.2.b
 		name = {
 			trigger = {
 				if = {
@@ -9938,7 +10199,7 @@ carrier_event = {
 					text = crime.2.a.experimenters
 				}
 				else = {
-					text = EaC_civic_mechanic_events.2.a
+					text = EaC_civic_mechanic_events.2.b
 				}
 			}
 		}
@@ -9953,7 +10214,7 @@ carrier_event = {
 	}
 
 	option = {
-		name = EaC_civic_mechanic_events.2.b
+		name = EaC_civic_mechanic_events.2.c
 		trigger = { owner = {  is_authoritarian = yes } }
 		tooltip = {
 			add_modifier = { modifier = bribed_officials years = 10 }
@@ -9965,7 +10226,7 @@ carrier_event = {
 	}
 
 	option = {
-		name = EaC_civic_mechanic_events.2.c
+		name = EaC_civic_mechanic_events.2.d
 		trigger = {
 			has_modifier = EaC_labor_movements
 			owner = { is_authoritarian = no }
@@ -12907,6 +13168,86 @@ fleet_event = {
 			}
 		}
 		fleet_event = { id = EaC_civic_mechanic_events.5004 days = 60 }
+	}
+}
+
+############################
+#
+# Pirate Enclave Nomad Enters System
+#
+############################
+# Pirate Encalve enters system
+fleet_event = {
+	id = EaC_civic_mechanic_events.5005
+	hide_window = yes
+
+	is_triggered_only = yes
+	
+	trigger = { 
+		#OR = {
+			is_ship_size = enclave_pirate_mercenary_arkship
+		#}
+	}
+
+	immediate = {
+		FROM = {
+			if = {
+				limit = { 
+					NOT = { has_star_flag = EaC_civic_mechanic_events.pirate_enclave.star_flag }
+				}
+				set_star_flag = EaC_civic_mechanic_events.pirate_enclave.star_flag
+			}
+			if = {
+				limit = { 
+					NOT = { has_star_flag = mercenary_enclave_system }
+				}
+				set_star_flag = mercenary_enclave_system
+			}
+		}
+	}
+}
+
+# Pirate Encalve leaves system
+fleet_event = {
+	id = EaC_civic_mechanic_events.5005
+	hide_window = yes
+
+	is_triggered_only = yes
+	
+	trigger = { 
+		#OR = {
+			is_ship_size = enclave_pirate_mercenary_arkship
+		#}
+	}
+
+	immediate = {
+		FROM = {
+			if = {
+				limit = { 
+					has_star_flag = EaC_civic_mechanic_events.pirate_enclave.star_flag
+					any_fleet_in_system = {
+						NOR = {
+							is_ship_size = enclave_pirate_mercenary_station
+							is_ship_size = enclave_pirate_mercenary_arkship
+						}
+					}
+				}
+				remove_star_flag = EaC_civic_mechanic_events.pirate_enclave.star_flag
+			}
+			if = {
+				limit = { 
+					has_star_flag = mercenary_enclave_system
+					any_fleet_in_system = {
+						NOR = {
+							is_ship_size = enclave_mercenary_station
+							is_ship_size = enclave_pirate_mercenary_station
+							is_ship_size = enclave_pirate_mercenary_arkship
+						}
+					}
+				}
+				remove_star_flag = mercenary_enclave_system
+			}
+		}
 	}
 }
 
