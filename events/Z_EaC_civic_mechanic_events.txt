@@ -4949,31 +4949,6 @@ fleet_event = {
 
 		# Give enclave creator's tech, start situation, and set creator flag
 		event_target:mercenary_enclave_country = {
-			if = {
-				limit = {
-					FROM.OWNER = { 
-						has_civic = civic_military_dictatorship_corporate
-						#is_subject = no #Special on_action will remove subject-status if overlord is not pirate lord
-					}
-				}
-				set_subject_of = { 
-					who = FROM.OWNER
-					allow_instant_negotiation = no
-					preset = preset_pirate_enclave
-					#use_demanded_terms = yes	#Crashes Game if used alongside preset
-					
-				}
-				random_agreement = {
-					limit = {
-						owner = { is_same_value = FROM.OWNER }
-						target = { is_same_value = event_target:mercenary_enclave_country }
-					}
-					add_loyalty = 600
-				}
-			}
-			else = { 
-				set_truce = { target = FROM.OWNER type = guarantee }
-			}
 			copy_techs_from = { target = event_target:mercenary_enclave_creator }
 			start_situation = {
 				type = pirate_mercenary_dividends
@@ -5568,6 +5543,10 @@ country_event = {
 						}
 						overlord = {
 							save_event_target_as = mercenary_patron
+							if = { 
+								limit = { is_nomadic = yes } 
+								save_event_target_as = mercenary_nomad_patron	#fallback incase mercenary_patron isn't set
+							}
 						}
 					}
 				}
@@ -6071,6 +6050,7 @@ country_event = {
 						is_same_empire = root
 					}
 				}
+				is_overlord_to = event_target:mercenary_enclave_country
 			}
 		}
 		hidden_effect = {
@@ -7433,6 +7413,31 @@ country_event = {
 		}
 		hidden_effect = {
 			country_event = { id = EaC_civic_mechanic_events.2040 }
+		}
+	}
+	
+	# Establish Pirate Cove (Branch Office)
+	option = {
+		name = EaC_civic_mechanic_events.280.pirate_cove
+		trigger = {
+			has_valid_civic = civic_military_dictatorship_corporate
+			event_target:mercenary_enclave_country = { has_civic = civic_pirate_mercenary_enclave }
+		}
+		allow = {
+			any_owned_colony = {
+				NOT = { has_branch_office = event_target:mercenary_enclave_country }
+			}
+		}
+		random_owned_colony = {
+			limit = { NOT = { has_branch_office = event_target:mercenary_enclave_country } }
+			if = {
+				limit = { has_branch_office = yes }
+				close_branch_office = yes
+				establish_branch_office = event_target:mercenary_enclave_country
+			}
+			else = {
+				establish_branch_office = event_target:mercenary_enclave_country
+			}
 		}
 	}
 }

@@ -812,10 +812,11 @@ create_pirate_mercenary_enclave_country = {
 						}
 					}
 					create_fleet = {
-						name = "NAME_Enclave_Pirate_Mercenary_Arkship"
+						name = NAME_Enclave_Pirate_Mercenary_Arkship
 						settings = { spawn_debris = no }
 						effect = {
 							set_owner = prev
+							set_name = random
 							create_ship = {
 								name = random
 								design = NAME_Enclave_Pirate_Mercenary_Arkship
@@ -853,7 +854,7 @@ create_pirate_mercenary_enclave_country = {
 								target = root
 								distance = 90
 							}
-							save_global_event_target_as = champions_forge_enclave_fleet
+							save_event_target_as = mercenary_enclave_arkship_fleet
 						}
 					}
 					every_owned_ship = { 
@@ -861,15 +862,26 @@ create_pirate_mercenary_enclave_country = {
 						Colony? = { 
 							save_event_target_as = mercenary_enclave_planet
 							set_carrier_flag = mercenary_enclave_planet
+							create_colony = {
+								owner = prev.prev
+								species = prev.prev.species
+							}
+							create_pop_group = {
+								species = owner.species
+								category = civilian
+								size = 2500
+							}
+							set_capital = yes
+							set_deposit = d_enclave_pirate_mercenary_arkship
+							create_leader = {
+								class = commander
+								species = this
+								name = random
+								skill = 5
+							}
+							set_leader = last_created_leader
 						}
 					}
-					create_leader = {
-						class = commander
-						species = this
-						name = random
-						skill = 5
-					}
-					set_leader = last_created_leader
 					ROOT = { 
 						remove_fleet_flag = mercenary_enclave_creator_selected_nomad 
 					}
@@ -896,7 +908,37 @@ create_pirate_mercenary_enclave_country = {
 				set_custom_capital_location = event_target:mercenary_enclave_planet
 				# Create ruler
 				set_leader = event_target:mercenary_enclave_leader
+				event_target:mercenary_enclave_arkship_fleet = {
+					set_leader = event_target:mercenary_enclave_leader
+				}
 				establish_communications_no_message = root.from
+				if = {
+					limit = {
+						ROOT = { 
+							is_scope_type = fleet	#Just incase this is used while not in a fleet scope
+							OWNER = { 
+								has_civic = civic_military_dictatorship_corporate
+							}
+						}
+					}
+					set_subject_of = { 
+						who = ROOT.OWNER
+						allow_instant_negotiation = no
+						preset = preset_pirate_enclave
+						#use_demanded_terms = yes	#Crashes Game if used alongside preset
+						
+					}
+					random_agreement = {
+						limit = {
+							owner = { is_same_value = ROOT.OWNER }
+							target = { is_same_value = event_target:mercenary_enclave_country }
+						}
+						add_loyalty = 600
+					}
+				}
+				else = { 
+					set_truce = { target = ROOT.OWNER type = guarantee }
+				}
 			}
 		}
 	}
