@@ -1,8 +1,24 @@
 #is_unemployment_job = yes - this job category is treated as unemployment
 #is_civilian_job = yes - this job category is treated as civilian
 
+# triggered_country_modifier -> This = Pop group (not always valid) / From = Country
+# triggered_planet_modifier -> This = Pop group (not always valid) / From = Colony
+# triggered_pop_group_modifier -> This = Pop group
+
 ruler = {
 	rank = 4
+	leader_background_weight = {
+		base = @leader_background_weight_ruler
+		modifier = {
+			set = @leader_background_weight_equal
+			owner? = {
+				is_equal_share_empire = yes
+			}
+		}
+	}
+	leader_background_ethic_weight = {
+		ethic_authoritarian = @leader_background_authoritarian_ruler
+	}
 	change_job_threshold = 1.14 # A pop that is 4.5% better than me will displace me (1.045^3 = 1.14)
 	job_reshuffle_interval = 13
 
@@ -22,6 +38,13 @@ ruler = {
 		pop_amenities_usage_base = 1
 	}
 
+	triggered_country_modifier = {
+		potential = {
+			from? = { is_warmongers_empire = yes }
+		}
+		country_naval_cap_add = @warmongers_naval_cap_from_high_command
+	}
+
 	# scope: pop to be resettled
 	allow_resettlement = {
 		always = yes
@@ -33,6 +56,20 @@ ruler = {
 	inline_script = "pop_categories/social_classes_triggered_modifiers"
 	inline_script = "pop_categories/social_classes_triggered_modifiers_no_happiness"
 
+	swappable_data = {
+		# High Command
+		swap_type = {
+			trigger = {
+				owner? = {
+					is_warmongers_empire = yes
+				}
+			}
+			name = warmongers_high_command
+			desc = pop_cat_warmongers_high_command_desc
+			weight = 5
+		}
+	}
+
 	resources = {
 		category = pop_category_rulers
 		# Living Standard Trait Output
@@ -40,10 +77,10 @@ ruler = {
 
 		produces = {
 			trigger = {
-				is_spiritualist = yes
-				owner = { has_valid_civic = civic_gospel_of_the_masses }
+				prosperity_gospel_check_trigger = yes
 			}
 			trade = @trade_value_prosperity_gospel
+			mult = value:pop_ethic_percentage_value|ETHIC|spiritualist|
 		}
 
 		produces = {
@@ -59,6 +96,26 @@ ruler = {
 
 specialist = {
 	rank = 3
+	leader_background_weight = {
+		base = @leader_background_weight_specialist
+		modifier = {
+			set = @leader_background_weight_equal
+			owner? = {
+				is_equal_share_empire = yes
+			}
+		}
+	}
+	leader_background_ethic_weight = {
+		ethic_egalitarian = {
+			base = @leader_background_egalitarian_specialist
+			modifier = {
+				set = 0
+				owner? = {
+					is_equal_share_empire = yes
+				}
+			}
+		}
+	}
 	change_job_threshold = 1.07 # A pop that is 2.3% better than me will displace me (1.023^3 = 1.07)
 	job_reshuffle_interval = 7
 
@@ -87,15 +144,35 @@ specialist = {
 
 	triggered_planet_modifier = {
 		potential = {
-			exists = owner
-			owner = { has_civic = civic_dystopian_society }
+			from? = { owner? = { has_civic = civic_dystopian_society } }
 		}
 		planet_crime_add = 1
+	}
+
+	triggered_planet_modifier = {
+		potential = {
+			from? = { owner? = { is_warmongers_empire = yes } }
+		}
+		planet_stability_add = @warmongers_stability_from_officers
 	}
 
 	# Triggered Modifiers
 	inline_script = "pop_categories/social_classes_triggered_modifiers"
 	inline_script = "pop_categories/social_classes_triggered_modifiers_no_happiness"
+
+	swappable_data = {
+		# Officers
+		swap_type = {
+			trigger = {
+				owner? = {
+					is_warmongers_empire = yes
+				}
+			}
+			name = warmongers_officer
+			desc = pop_cat_warmongers_officer_desc
+			weight = 5
+		}
+	}
 
 	resources = {
 		category = pop_category_specialists
@@ -107,10 +184,10 @@ specialist = {
 
 		produces = {
 			trigger = {
-				is_spiritualist = yes
-				owner = { has_valid_civic = civic_gospel_of_the_masses }
+				prosperity_gospel_check_trigger = yes
 			}
 			trade = @trade_value_prosperity_gospel
+			mult = value:pop_ethic_percentage_value|ETHIC|spiritualist|
 		}
 
 		produces = {
@@ -126,22 +203,44 @@ specialist = {
 
 worker = {
 	rank = 2
+	leader_background_weight = {
+		base = @leader_background_weight_worker
+		modifier = {
+			set = @leader_background_weight_equal
+			owner? = {
+				is_equal_share_empire = yes
+			}
+		}
+	}
+	leader_background_ethic_weight = {
+		ethic_egalitarian = {
+			base = @leader_background_egalitarian_worker
+			modifier = {
+				set = 0
+				owner? = {
+					is_equal_share_empire = yes
+				}
+			}
+		}
+	}
 	job_reshuffle_interval = 3
 
-	change_job_threshold = 1.03 # A pop that is 1% better than me will displace me (1.01^3 = 1.03) 
+	change_job_threshold = 1.03 # A pop that is 1% better than me will displace me (1.01^3 = 1.03)
 
 	triggered_planet_modifier = {
 		potential = {
-			exists = owner
-			owner = { has_civic = civic_dystopian_society }
+			from? = { owner? = { has_civic = civic_dystopian_society } }
 		}
 		planet_crime_add = 1
 	}
 
 	triggered_planet_modifier = {
 		potential = {
-			is_unemployed = no
-			planet = { has_modifier = penal_colony }
+			AND = {
+				is_scope_valid = yes
+				is_unemployed = no
+			}
+			from? = { has_modifier = penal_colony }
 		}
 		planet_crime_add = 3
 	}
@@ -169,9 +268,31 @@ worker = {
 
 	inline_script = "pop_categories/resettlement_costs"
 
+	triggered_planet_modifier = {
+		potential = {
+			from.owner? = { is_warmongers_empire = yes }
+		}
+		planet_metallurgists_produces_mult = @warmongers_foundry_output_from_enlisted
+	}
+
 	# Triggered Modifiers
 	inline_script = "pop_categories/social_classes_triggered_modifiers"
 	inline_script = "pop_categories/social_classes_triggered_modifiers_no_happiness"
+
+	swappable_data = {
+		# Enlisted
+		swap_type = {
+			trigger = {
+				exists = owner
+				owner = {
+					is_warmongers_empire = yes
+				}
+			}
+			name = warmongers_enlisted
+			desc = pop_cat_warmongers_enlisted_desc
+			weight = 5
+		}
+	}
 
 	resources = {
 		category = pop_category_workers
@@ -183,10 +304,10 @@ worker = {
 
 		produces = {
 			trigger = {
-				is_spiritualist = yes
-				owner = { has_valid_civic = civic_gospel_of_the_masses }
+				prosperity_gospel_check_trigger = yes
 			}
 			trade = @trade_value_prosperity_gospel
+			mult = value:pop_ethic_percentage_value|ETHIC|spiritualist|
 		}
 
 		produces = {

@@ -239,15 +239,6 @@ physicist = {
 		pop_ethic_industrial_attraction_mult = 0.05
 	}
 
-	## Amenities
-	triggered_planet_modifier = {
-		potential = {
-			owner? = { has_active_tradition = tr_discovery_faith_in_science }
-		}
-		planet_amenities_add = 200
-		mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
-	}
-
 	# Caregiver Paragon Effect
 	triggered_planet_modifier = {
 		potential = {
@@ -762,15 +753,6 @@ engineer = {
 			owner? = { NOT = { has_valid_civic = civic_dystopian_society } }
 		}
 		planet_amenities_add = 150
-		mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
-	}
-
-	## Amenities
-	triggered_planet_modifier = {
-		potential = {
-			owner? = { has_active_tradition = tr_discovery_faith_in_science }
-		}
-		planet_amenities_add = 200
 		mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
 	}
 
@@ -3574,17 +3556,232 @@ duelist = {		#Steam: Defunct as of 4.0, kept for archival purposes
 	}
 }
 
-culture_worker = {		#Steam: Defunct as of 4.0, kept for archival purposes
+culture_worker = {
 	category = specialist
+
 	swappable_data = {
 		default = {
 			condition_string = SPECIALIST_JOB_TRIGGER
-			building_icon = building_autochthon_monument
-			# clothes_texture_index = 3
+			building_icon = building_artist_patron
 		}
 	}
+
+	tags = { amenities unity }
+
+	possible_pre_triggers = {
+		has_owner = yes
+		is_being_purged = no
+		is_being_assimilated = no
+		is_sapient = yes
+	}
+
+	possible_precalc = can_fill_specialist_job
+
+	possible = {
+		complex_specialist_job_check_trigger = yes
+	}
+
+	resources = {
+		category = planet_culture_workers
+		produces = {
+			unity = 3
+		}
+		upkeep = {
+			consumer_goods = 3
+		}
+
+		# Materialist research bonus per tier
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_materialist } }
+			physics_research = 0.25
+			society_research = 0.25
+			engineering_research = 0.25
+		}
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_fanatic_materialist } }
+			physics_research = 0.5
+			society_research = 0.5
+			engineering_research = 0.5
+		}
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_absolute_materialist } }
+			physics_research = 1
+			society_research = 1
+			engineering_research = 1
+		}
+
+		# Spiritualist unity bonus per tier
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_spiritualist } }
+			unity = 0.5
+		}
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_fanatic_spiritualist } }
+			unity = 1
+		}
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_absolute_spiritualist } }
+			unity = 2
+		}
+
+		# Egalitarian trade bonus per tier
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_egalitarian } }
+			trade = 1
+		}
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_fanatic_egalitarian } }
+			trade = 2
+		}
+		produces = {
+			trigger = { owner? = { has_ethic = ethic_absolute_egalitarian } }
+			trade = 4
+		}
+	}
+
+	# Base amenities + Governing Ethics Attraction
+	triggered_planet_modifier = {
+		potential = {
+			owner? = { NOT = { has_valid_civic = civic_dystopian_society } }
+		}
+		planet_amenities_add = 500
+		mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
+	}
+
+	triggered_planet_modifier = {
+		potential = {
+			exists = owner
+		}
+		pop_government_ethic_attraction = 0.10
+	}
+
+	# Militarist Naval Capacity per tier
+	triggered_country_modifier = {
+		potential = { owner = { has_ethic = ethic_militarist } }
+		country_naval_cap_add = 1
+	}
+	triggered_country_modifier = {
+		potential = { owner = { has_ethic = ethic_fanatic_militarist } }
+		country_naval_cap_add = 2
+	}
+	triggered_country_modifier = {
+		potential = { owner = { has_ethic = ethic_absolute_militarist } }
+		country_naval_cap_add = 4
+	}
+
+	# Pacifist Amenities per tier
+	triggered_planet_modifier = {
+		potential = {
+			owner? = {
+				has_ethic = ethic_pacifist
+				NOT = { has_valid_civic = civic_dystopian_society }
+			}
+		}
+		planet_amenities_add = 200
+		mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
+	}
+	triggered_planet_modifier = {
+		potential = {
+			owner? = {
+				has_ethic = ethic_fanatic_pacifist
+				NOT = { has_valid_civic = civic_dystopian_society }
+			}
+		}
+		planet_amenities_add = 400
+		mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
+	}
+	triggered_planet_modifier = {
+		potential = {
+			owner? = {
+				has_ethic = ethic_absolute_pacifist
+				NOT = { has_valid_civic = civic_dystopian_society }
+			}
+		}
+		planet_amenities_add = 800
+		mult = value:scripted_modifier_mult|MODIFIER|pop_job_amenities_mult|
+	}
+
+	# Authoritarian Ruler Political Power per tier
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_authoritarian } }
+		pop_cat_ruler_political_power = 0.05
+	}
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_fanatic_authoritarian } }
+		pop_cat_ruler_political_power = 0.1
+	}
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_absolute_authoritarian } }
+		pop_cat_ruler_political_power = 0.2
+	}
+
+	# Xenophobe Citizen Happiness per tier
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_xenophobe } }
+		pop_citizen_happiness = 0.01
+	}
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_fanatic_xenophobe } }
+		pop_citizen_happiness = 0.02
+	}
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_absolute_xenophobe } }
+		pop_citizen_happiness = 0.04
+	}
+
+	# Xenophile Pop Upkeep per tier
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_xenophile } }
+		planet_pops_upkeep_mult = -0.01
+	}
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_fanatic_xenophile } }
+		planet_pops_upkeep_mult = -0.02
+	}
+	triggered_planet_modifier = {
+		potential = { owner? = { has_ethic = ethic_absolute_xenophile } }
+		planet_pops_upkeep_mult = -0.04
+	}
 	
-	possible = {	#Steam: Kept on purpose, for leader backgrounds
-		always = no
+	triggered_planet_modifier = {
+        potential = {
+            owner? = {
+                is_gestalt = no
+                is_individual_machine = no
+                has_active_tenet = tenet_homogeneity
+            }
+        }
+        logistic_growth_mult = 1
+        mult = modifier:tenet_homogeneity_modifier
+    }
+
+    triggered_planet_modifier = {
+        potential = {
+            owner? = {
+                is_individual_machine = yes
+                has_active_tenet = tenet_homogeneity
+            }
+        }
+        planet_pop_assembly_mult = 1
+        mult = modifier:tenet_homogeneity_modifier
+    }
+
+	weight = {
+		weight = @specialist_job_weight
+		modifier = {
+			factor = 0.2
+			has_citizenship_rights = no
+		}
+		modifier = {
+			factor = 0.1
+			is_enslaved = yes
+			has_slavery_type = { type = slavery_indentured }
+		}
+	}
+
+	inline_script = "jobs/automodding_priority_charisma"
+
+	leader_background_class_weight = {
+		official = @leader_background_class_match
 	}
 }

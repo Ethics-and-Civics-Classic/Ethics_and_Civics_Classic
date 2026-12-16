@@ -204,3 +204,203 @@ setup_general_event_pool_trigger = {
 		}
 	}
 }
+
+# This: the freshly created separatist rebel empire (inside a create_rebels effect)
+# Builds its government from the revolting empire: origin, ethics/authority, ruler, comms.
+setup_separatist_rebel_empire = {
+	set_country_type = default #we don't need the rebel country type with this version, but create_rebels effect has useful functionalities
+	save_event_target_as = rebel_empire
+	set_country_flag = separatist_rebel_of_@root.owner
+	if = {
+		limit = {
+			has_trait = trait_necrophage
+		}
+		set_origin = origin_necrophage
+	}
+	else_if = {
+		limit = {
+			has_trait = trait_void_dweller_1
+		}
+		set_origin = origin_void_dwellers
+	}
+	else_if = {
+		limit = {
+			has_trait = trait_void_dweller_2
+		}
+		set_origin = origin_void_machines
+	}
+	else_if = {
+		limit = {
+			has_trait = trait_cave_dweller
+		}
+		set_origin = origin_subterranean
+	}
+	else_if = {
+		limit = {
+			has_trait = trait_robot_cave_dweller
+		}
+		set_origin = origin_subterranean_machines
+	}
+	else_if = {
+		limit = {
+			event_target:revolt_country = { has_origin = origin_tree_of_life }
+			has_trait = trait_hive_mind
+		}
+		set_origin = origin_tree_of_life
+	}
+
+	if = {
+		limit = {
+			event_target:revolt_situation = {
+				is_situation_type = situation_ideological_revolt
+			}
+		}
+		[[DONT_COPY_IDEOLOGY]
+		setup_ideological_rebels_government = {
+			DONT_COPY_IDEOLOGY = $DONT_COPY_IDEOLOGY$
+		}
+		]
+		[[!DONT_COPY_IDEOLOGY]
+		setup_ideological_rebels_government = yes
+		]
+	}
+	else_if = {
+		limit = {
+			has_trait = trait_machine_unit
+			event_target:revolt_country = { is_individual_machine = no }
+			NOT = { has_ethic = ethic_gestalt_consciousness }
+		}
+		shift_ethic = ethic_gestalt_consciousness
+		change_government = {
+			authority = auth_machine_intelligence
+			civics = random
+		}
+	}
+	else_if = {
+		limit = {
+			has_trait = trait_hive_mind
+			NOT = { has_ethic = ethic_gestalt_consciousness }
+		}
+		shift_ethic = ethic_gestalt_consciousness
+		change_government = {
+			authority = auth_hive_mind
+			civics = random
+		}
+	}
+	else_if = {
+		limit = {
+			event_target:revolt_situation = { has_situation_flag = slave_revolt }
+		}
+		shift_ethic = ethic_fanatic_egalitarian
+		change_government = random
+	}
+	else = {
+		event_target:revolt_situation = {
+			switch = {
+				trigger = has_situation_flag
+				pacifist = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_pacifist
+					}
+				}
+				militarist = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_militarist
+					}
+				}
+				authoritarian = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_authoritarian
+					}
+				}
+				egalitarian = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_egalitarian
+					}
+				}
+				xenophile = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_xenophile
+					}
+				}
+				xenophobe = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_xenophobe
+					}
+				}
+				spiritualist = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_spiritualist
+					}
+				}
+				materialist = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_materialist
+					}
+				}
+				ecocentric = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_green
+					}
+				}
+				industrial = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_industrial
+					}
+				}
+				cooperative = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_socialism
+					}
+				}
+				competitive = {
+					event_target:rebel_empire = {
+						shift_ethic = ethic_fanatic_capitalism
+					}
+				}
+			}
+		}
+		change_government = random
+	}
+
+	if = {
+		limit = { is_nomadic = yes }
+		set_resource_converter = nomadic_operational_reserves
+		set_faction_properties = {
+			needs_border_access = no
+		}
+		create_fleet = {
+			effect = {
+				set_owner = prev
+
+				create_ship = {
+					name = random
+					random_existing_design = nomads_constructor
+				}
+
+				set_fleet_stance = evasive
+				set_location = prev.capital_star
+			}
+		}
+		# nomads.20 starts the Operational Reserves situation and moves fleets into orbit, so it runs after the ships exist.
+		country_event = { id = nomads.20 }
+	}
+
+	create_leader = {
+		class = random_ruler
+		species = owner_main_species
+		name = random
+		skill = 5
+		effect = {
+			event_target:rebel_empire = { assign_leader = prev }
+			# add_random_leader_trait = yes
+			# add_random_leader_trait = yes
+		}
+	}
+
+	establish_communications_no_message = event_target:revolt_country
+	if = {
+		limit = { exists = event_target:new_owner_empire }
+		establish_communications_no_message = event_target:new_owner_empire
+	}
+}

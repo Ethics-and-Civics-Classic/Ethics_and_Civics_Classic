@@ -1,0 +1,179 @@
+##############################
+# Industrialist Manufacturers Faction
+##############################
+
+manufacturers = {
+	guiding_ethic = ethic_industrial
+	swappable_data = {
+		default = {
+			visual_ethic = manufacturers_visual_ethic
+		}
+		swap_type = {
+			trigger = { is_faction_fanatic = yes }
+			visual_ethic = ethic_fanatic_industrial_texticon
+		}
+	}
+
+	inline_script = {
+		script = pop_faction_types/ideological_swap
+		ETHIC = industrial
+	}
+
+	unique = yes
+	support_multiplier = 1
+
+	resources = {
+		category = pop_factions
+		inline_script = {
+			script = pop_faction_types/resources/unity_trade_research
+			MAJOR_TECH = engineering
+			MINOR_TECH = physics
+		}
+	}
+
+	extortion_resource = {
+		category = pop_factions
+		produces = {
+			trigger = {
+				owner = {
+					is_crowdsourcing_empire = no
+				}
+			}
+			minerals = @faction_base_output
+			mult = @faction_extortion_minerals_ratio
+		}
+		produces = {
+			trigger = {
+				owner = {
+					is_crowdsourcing_empire = yes
+				}
+			}
+			engineering_research = @faction_major_output
+			physics_research = @faction_minor_output
+			mult = @faction_extortion_crowdsourcing_ratio
+		}
+	}
+
+	#Note: number of potential or actual members is checked by POP_FACTION_MIN_POTENTIAL_MEMBERS define
+	is_potential = {
+		is_faction_allowed = yes
+		NOT = { has_country_flag = suppressed_manufacturers_destroyed }
+	}
+
+	valid = {
+		is_faction_valid = yes
+		is_ideology_leftover_faction = no
+	}
+
+	can_join_pre_triggers = {
+		is_enslaved = no
+		is_being_purged = no
+	}
+
+	can_join_faction = {
+		inline_script = pop_faction_types/can_join_faction/base
+	}
+
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_RELENTLESS_INDUSTRIALISTS
+		trigger = {
+			owner? = {
+				is_relentless_industrialists_empire = yes
+			}
+		}
+	}
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_MATERIALIST_POS
+		trigger = {
+			owner? = {
+				is_materialist = yes
+			}
+		}
+	}
+
+	attraction = {
+		base = 100
+
+		inline_script = pop_faction_types/attraction/ideological_attraction
+		inline_script = pop_faction_types/attraction/leader_attraction
+
+		modifier = {
+			factor = 2
+			desc = RELENTLESS_INDUSTRIALISTS
+			owner? = {
+				is_relentless_industrialist_empire = yes
+			}
+		}
+		modifier = {
+			factor = 1.25
+			desc = OWNER_IS_MATERIALIST
+			owner? = { is_materialist = yes }
+		}
+	}
+
+	leader = {
+		base = 100
+		modifier = {
+			factor = 1.25
+			leader_class = official
+		}
+
+		modifier = {
+			factor = 2
+			has_trait = leader_trait_private_mines
+		}
+
+		modifier = {
+			factor = 0.0
+			is_event_leader = yes
+		}
+	}
+
+	on_create = {
+		pop_faction_event = { id = factions.0 }
+		owner = { remove_country_flag = suppressed_manufacturers_destroyed }
+	}
+
+	on_destroy = {
+		inline_script = {
+			script = pop_faction_types/effect/promote_on_destroy
+			ETHIC = industrial
+		}
+		inline_script = {
+			script = pop_faction_types/effect/suppress_on_destroy_base
+			ETHIC = industrial
+			TYPE = manufacturers
+		}
+		inline_script = {
+			script = pop_faction_types/effect/suppress_on_destroy_all
+			ETHIC = industrial
+		}
+	}
+
+	# Demands
+	inline_script = {
+		script = pop_faction_types/demands/manufacturers
+	}
+
+	# Actions
+	inline_script = {
+		script = pop_faction_types/actions/advocate_faction
+	}
+	inline_script = {
+		script = pop_faction_types/actions/embrace_faction
+		ETHIC = industrial
+	}
+	inline_script = {
+		script = pop_faction_types/actions/promote_faction
+		ETHIC = industrial
+	}
+	inline_script = {
+		script = pop_faction_types/actions/suppress_faction
+		ETHIC = industrial
+	}
+	inline_script = {
+		script = pop_faction_types/actions/extort_faction_crowdsourcing
+		RESOURCE = minerals
+		CROWDSOURCE_TT = crowdsourced_extortion_tt
+	}
+}
