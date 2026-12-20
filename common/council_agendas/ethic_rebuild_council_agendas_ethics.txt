@@ -4,8 +4,19 @@
 agenda_open_arms = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_xenophile = yes
+				}
+			}
+		}
 		is_gestalt = no
 		is_nomadic = no
+		NOT = {
+			has_modifier = agenda_open_arms_forceofwill_finish
+		}
 	}
 	allow = {
 		custom_tooltip = {
@@ -41,11 +52,71 @@ agenda_open_arms = {
 	}
 }
 
+agenda_open_arms_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_xenophile = yes
+		}
+		is_gestalt = no
+		is_nomadic = no
+		NOT = {
+			has_modifier = agenda_open_arms_finish
+		}
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_xenophile"
+			is_xenophile = yes
+		}
+	}
+	modifier = {
+		planet_resettlement_unemployed_destination_mult = 0.1
+		bonus_pop_growth_mult = 0.01
+		pop_ethic_xenophile_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_open_arms_forceofwill_finish
+	effect = {
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+			}
+			country_event = {
+				id = paragon.5345
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_open_arms_nomads = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_xenophile = yes
+				}
+			}
+		}
 		is_gestalt = no
 		is_nomadic = yes
+		NOT = {
+			has_modifier = agenda_open_arms_nomads_forceofwill_finish
+		}
 	}
 	allow = {
 		custom_tooltip = {
@@ -81,13 +152,74 @@ agenda_open_arms_nomads = {
 	}
 }
 
+agenda_open_arms_nomads_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_xenophile = yes
+		}
+		is_gestalt = no
+		is_nomadic = yes
+		NOT = {
+			has_modifier = agenda_open_arms_nomads_finish
+		}
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_xenophile"
+			is_xenophile = yes
+		}
+	}
+	modifier = {
+		unlicensed_waystations_scaling_mult = -0.1
+		country_trade_produces_mult = 0.05
+		pop_ethic_xenophile_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_open_arms_nomads_forceofwill_finish
+	effect = {
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+			}
+			country_event = {
+				id = paragon.5345
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 ### Original to EaC ###
 agenda_environmental_stewards = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_green = yes
+				}
+			}
+		}
 		is_gestalt = no
 		is_nomadic = no
+		NOT = {
+			has_modifier = agenda_environmental_stewards_forceofwill_finish
+		}
 	}
+
 	allow = {
 		custom_tooltip = {
 			fail_text = "requires_green"
@@ -150,11 +282,99 @@ agenda_environmental_stewards = {
 	}
 }
 
+agenda_environmental_stewards_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_green = yes
+		}
+		is_gestalt = no
+		is_nomadic = no
+		NOT = {
+			has_modifier = agenda_environmental_stewards_forceofwill_finish
+		}
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_green"
+			is_green = yes
+		}
+	}
+	modifier = {
+		deposit_blockers_cost_mult = -0.33
+		pop_citizen_happiness = 0.05
+		pop_ethic_green_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_environmental_stewards_finish
+	effect = {
+		# Gives the planet the Natural Beauty modifier. 
+		# If that's already been done, boost society research from biologists for 720 days.
+		# Yay, go green! -- Sage
+		custom_tooltip = council_agenda_agenda_environmental_stewards_effect
+		hidden_effect = {
+			set_country_flag = environmental_stewards_agenda_ready
+		}
+
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_overlord_dlc = yes
+			}
+			country_event = {
+				id = paragon.5305
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_overlord_dlc = no
+			}
+			country_event = {
+				id = paragon.5320
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_environmental_stewards_nomads = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_green = yes
+				}
+			}
+		}
 		is_gestalt = no
 		is_nomadic = yes
+		NOT = {
+			has_modifier = agenda_environmental_stewards_nomads_forceofwill_finish
+		}
 	}
 	allow = {
 		custom_tooltip = {
@@ -191,12 +411,76 @@ agenda_environmental_stewards_nomads = {
 	}
 }
 
+agenda_environmental_stewards_nomads_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_green = yes
+		}
+		is_gestalt = no
+		is_nomadic = yes
+		NOT = {
+			has_modifier = agenda_environmental_stewards_nomads_forceofwill_finish
+		}
+	}
+
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_green"
+			is_green = yes
+		}
+	}
+	modifier = {
+		pop_citizen_happiness = 0.05
+		planet_jobs_upkeep_mult = -0.07
+		pop_ethic_green_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_environmental_stewards_nomads_finish
+	effect = {
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_overlord_dlc = yes
+			}
+			country_event = {
+				id = paragon.5340
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_production_goals = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_industrial = yes
+				}
+			}
+		}
 		is_gestalt = no
 		is_nomadic = no
+		NOT = {
+			has_modifier = agenda_production_goals_forceofwill_finish
+		}
 	}
+
 	allow = {
 		custom_tooltip = {
 			fail_text = "requires_industrial"
@@ -261,12 +545,104 @@ agenda_production_goals = {
 	}
 }
 
+agenda_production_goals_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_industrial = yes
+		}
+		is_gestalt = no
+		is_nomadic = no
+		NOT = {
+			has_modifier = agenda_production_goals_forceofwill_finish
+		}
+	}
+
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_industrial"
+			is_industrial = yes
+		}
+	}
+	modifier = {
+		worker_and_simple_drone_cat_bonus_workforce_mult = 0.07
+		pop_ethic_industrial_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_production_goals_finish
+
+	effect = {
+		inverted_switch = {
+			trigger = has_technology
+			tech_mining_1 = {
+				add_tech_progress = {
+					tech = tech_mining_1
+					progress = @agenda_award_tech_progress
+				}
+			}
+			tech_alloys_1 = {
+				add_tech_progress = {
+					tech = tech_alloys_1
+					progress = @agenda_award_tech_progress
+				}
+			}
+			tech_mineral_purification_1 = {
+				add_tech_progress = {
+					tech = tech_mineral_purification_1
+					progress = @agenda_award_tech_progress
+				}
+			}
+			default = {
+				add_monthly_resource_mult = {
+					resource = engineering_research
+					value = @tier1researchreward
+					min = @tier1researchmin
+					max = @tier1researchmax
+				}
+			}
+		}
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_overlord_dlc = yes
+			}
+			country_event = {
+				id = paragon.5360
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_production_goals_nomads = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_industrial = yes
+				}
+			}
+		}
 		is_gestalt = no
 		is_nomadic = yes
+		NOT = {
+			has_modifier = agenda_production_goals_nomads_forceofwill_finish
+		}
 	}
+
 	allow = {
 		custom_tooltip = {
 			fail_text = "requires_industrial"
@@ -351,12 +727,123 @@ agenda_production_goals_nomads = {
 	}
 }
 
+agenda_production_goals_nomads_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_industrial = yes
+		}
+		is_gestalt = no
+		is_nomadic = yes
+		NOT = {
+			has_modifier = agenda_production_goals_nomads_forceofwill_finish
+		}
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_industrial"
+			is_industrial = yes
+		}
+	}
+	modifier = {
+		arkship_harvest_resources_produces_mult = 0.05
+		starbase_collected_system_resources_mult = 0.05
+		pop_ethic_industrial_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_production_goals_nomads_finish
+
+	effect = {
+		inverted_switch = {
+			trigger = has_technology
+			tech_mining_1 = {
+				add_tech_progress = {
+					tech = tech_mining_1
+					progress = @agenda_award_tech_progress
+				}
+			}
+			tech_alloys_1 = {
+				add_tech_progress = {
+					tech = tech_alloys_1
+					progress = @agenda_award_tech_progress
+				}
+			}
+			tech_mineral_purification_1 = {
+				add_tech_progress = {
+					tech = tech_mineral_purification_1
+					progress = @agenda_award_tech_progress
+				}
+			}
+			default = {
+				add_monthly_resource_mult = {
+					resource = engineering_research
+					value = @tier1researchreward
+					min = @tier1researchmin
+					max = @tier1researchmax
+				}
+			}
+		}
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_overlord_dlc = yes
+			}
+			country_event = {
+				id = paragon.5360
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_overlord_dlc = no
+			}
+			country_event = {
+				id = paragon.5320
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_wealth_redistribution = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_socialism = yes
+				}
+			}
+		}
 		is_gestalt = no
-		is_megacorp = no
+		NOT = { has_authority = auth_corporate }
+		NOT = {
+			has_modifier = agenda_wealth_redistribution_forceofwill_finish
+		}
 	}
+
 	allow = {
 		custom_tooltip = {
 			fail_text = "requires_socialism"
@@ -412,12 +899,94 @@ agenda_wealth_redistribution = {
 	}
 }
 
+agenda_wealth_redistribution_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_socialism = yes
+		}
+		is_gestalt = no
+		NOT = { has_authority = auth_corporate }
+		NOT = {
+			has_modifier = agenda_wealth_redistribution_forceofwill_finish
+		}
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_socialism"
+			is_socialism = yes
+		}
+	}
+	modifier = {
+		pop_cat_worker_political_power = 0.20
+		pop_cat_civilian_happiness = 0.10
+		pop_cat_worker_happiness = 0.10
+		pop_ethic_socialism_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_wealth_redistribution_finish
+	effect = {
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_nomads_dlc = no
+			}
+			country_event = {
+				id = paragon.5325
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				is_nomadic = yes
+			}
+			country_event = {
+				id = paragon.5320
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_wealth_redistribution_corp = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_socialism = yes
+				}
+			}
+		}
 		is_gestalt = no
-		is_megacorp = yes
+		has_authority = auth_corporate
+		NOT = {
+			has_modifier = agenda_wealth_redistribution_corp_forceofwill_finish
+		}
 	}
+
 	allow = {
 		custom_tooltip = {
 			fail_text = "requires_socialism"
@@ -473,12 +1042,95 @@ agenda_wealth_redistribution_corp = {
 	}
 }
 
+agenda_wealth_redistribution_corp_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_socialism = yes
+		}
+		is_gestalt = no
+		has_authority = auth_corporate
+		NOT = {
+			has_modifier = agenda_wealth_redistribution_corp_forceofwill_finish
+		}
+	}
+
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_socialism"
+			is_socialism = yes
+		}
+	}
+	modifier = {
+		pop_cat_worker_political_power = 0.10
+		pop_cat_specialist_political_power = 0.20
+		planet_amenities_mult = 0.07
+		pop_ethic_socialism_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_wealth_redistribution_corp_finish
+	effect = {
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_nomads_dlc = no
+			}
+			country_event = {
+				id = paragon.5325
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				is_nomadic = yes
+			}
+			country_event = {
+				id = paragon.5320
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_quarterly_budget_review = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_capitalism = yes
+				}
+			}
+		}
 		is_gestalt = no
-		is_megacorp = no
+		NOT = { has_authority = auth_corporate }
+		NOT = {
+			has_modifier = agenda_quarterly_budget_review_forceofwill_finish
+		}
 	}
+
 	allow = {
 		custom_tooltip = {
 			fail_text = "requires_capitalism"
@@ -538,11 +1190,168 @@ agenda_quarterly_budget_review = {
 	}
 }
 
+agenda_quarterly_budget_review_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_capitalism = yes
+		}
+		is_gestalt = no
+		NOT = { has_authority = auth_corporate }
+		NOT = {
+			has_modifier = agenda_quarterly_budget_review_forceofwill_finish
+		}
+	}
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_capitalism"
+			is_capitalism = yes
+		}
+	}
+	modifier = {
+		planet_jobs_worker_produces_mult = 0.10
+		planet_traders_trade_produces_mult = 0.05
+		commercial_pacts_upkeep_mult = -0.05
+		pop_ethic_capitalism_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
+	}
+	finish_modifier = agenda_quarterly_budget_review_finish
+	effect = {
+		custom_tooltip = council_agenda_agenda_quarterly_budget_review_effects
+		hidden_effect = {
+			add_quarterly_budget_review_agenda = yes
+		}
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_nomads_dlc = no
+			}
+			country_event = {
+				id = paragon.5325
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				is_nomadic = yes
+			}
+			country_event = {
+				id = paragon.5320
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
 agenda_quarterly_budget_review_corp = {
 	agenda_cost = @base_ethic_agenda_cost
 	potential = {
+		OR = {
+			has_force_of_will_dlc = no
+			NOT = {
+				ideology? = {
+					is_capitalism = yes
+				}
+			}
+		}
 		is_gestalt = no
-		is_megacorp = yes
+		has_authority = auth_corporate
+		NOT = {
+			has_modifier = agenda_quarterly_budget_review_corp_forceofwill_finish
+		}
+	}
+
+	allow = {
+		custom_tooltip = {
+			fail_text = "requires_capitalism"
+			is_capitalism = yes
+		}
+	}
+	modifier = {
+		country_trade_produces_mult = 0.01
+		branch_office_value_mult = 0.05
+		pop_ethic_capitalism_attraction_mult = 0.1
+	}
+	finish_modifier = agenda_quarterly_budget_review_finish
+	effect = {
+		custom_tooltip = council_agenda_agenda_quarterly_budget_review_corp_effects
+		hidden_effect = {
+			add_quarterly_budget_review_agenda = yes
+		}
+		if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				has_nomads_dlc = no
+			}
+			country_event = {
+				id = paragon.5325
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				any_situation = {
+					is_situation_type = paragon_origin_promise
+				}
+				has_country_flag = origin_upgrade_agendas_situation
+				is_nomadic = yes
+			}
+			country_event = {
+				id = paragon.5320
+			}
+			hidden_effect = {
+				country_event = {
+					id = paragon.5014
+					days = 180
+					random = 360
+				}
+			}
+		}
+	}
+}
+
+agenda_quarterly_budget_review_corp_forceofwill = {
+	agenda_cost = @base_ethic_agenda_cost
+	potential = {
+		has_force_of_will_dlc = yes
+		ideology? = {
+			is_capitalism = yes
+		}
+		is_gestalt = no
+		has_authority = auth_corporate
+		NOT = {
+			has_modifier = agenda_quarterly_budget_review_corp_forceofwill_finish
+		}
 	}
 	allow = {
 		custom_tooltip = {
@@ -554,6 +1363,8 @@ agenda_quarterly_budget_review_corp = {
 		country_trade_produces_mult = 0.01
 		branch_office_value_mult = 0.05
 		pop_ethic_capitalism_attraction_mult = 0.1
+		adopted_ideology_upkeep_mult = -0.05
+		ideological_reach_mult = 0.05
 	}
 	finish_modifier = agenda_quarterly_budget_review_finish
 	effect = {
