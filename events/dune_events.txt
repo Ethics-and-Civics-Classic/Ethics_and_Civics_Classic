@@ -1,0 +1,452 @@
+namespace = zro_worm
+
+ #Initial setup
+country_event = {
+	id = zro_worm.1
+	is_triggered_only = yes
+	hide_window = yes
+
+	trigger = {
+		has_origin = origin_zro_worm
+	}
+
+	immediate = {
+		country_event = { id = zro_worm.2 }
+		give_technology = { tech =  tech_mine_zro message = no }
+		add_resource = { sr_zro = 100 }
+
+		capital_scope = {
+		clear_deposits = yes
+		clear_blockers = yes
+		add_deposit = d_zro_worm_home
+
+		# Food
+		add_deposit = d_marvelous_oasis
+		add_deposit = d_fungal_caves
+
+		# Minerals
+		add_deposit = d_rich_mountain
+		add_deposit = d_rich_mountain
+		add_deposit = d_prosperous_mesa
+
+		# Energy
+		add_deposit = d_arid_highlands
+		add_deposit = d_arid_highlands
+		add_deposit = d_arid_highlands
+		add_deposit = d_searing_desert
+		add_deposit = d_searing_desert
+		add_deposit = d_searing_desert
+		add_deposit = d_searing_desert
+		add_deposit = d_searing_desert
+
+		# Bonus
+		random_list = {
+			50 = { add_deposit = d_prosperous_mesa }
+			50 = { add_deposit = d_fungal_caves }
+		}
+		}
+
+		#if = {
+		#limit = { is_ai = yes }
+		#capital_scope = {
+		#add_modifier = { modifier = "planet_luxuries_boost_zro" days = 3600 }
+		#}
+		#else = {
+		#add_resource = { sr_zro = 100 }
+		#}
+		#}
+		# WIP - prob. more things to come here
+	}
+}
+
+# Change starting colonisables into terraforming candidate Barrens worlds
+country_event = {
+	id = zro_worm.2
+	is_triggered_only = yes
+	hide_window = yes
+
+	trigger = {
+		has_origin = origin_zro_worm
+	}
+
+	immediate = {
+		capital_scope.solar_system = {
+			closest_system = {
+				limit = { has_star_flag = neighbor_t1_first_colony }
+				max_steps = 3
+				random_system_planet = {
+					limit = {
+						is_colonizable = yes
+						is_colony = no
+						has_planet_flag = prescripted_ideal
+					}
+					change_pc = pc_barren
+				}
+				random_system_planet = {
+					limit = {
+						is_asteroid = yes
+					}
+					change_pc = pc_asteroid
+				}
+			}
+			closest_system = {
+				limit = { has_star_flag = neighbor_t2_second_colony }
+				max_steps = 6
+				random_system_planet = {
+					limit = {
+						is_colonizable = yes
+						is_colony = no
+						has_planet_flag = prescripted_ideal
+					}
+					change_pc = pc_barren
+				}
+				random_system_planet = {
+					limit = {
+						is_asteroid = yes
+					}
+					change_pc = pc_asteroid
+				}
+			}
+		}
+	}
+}
+####
+
+
+planet_event = {
+	id = zro_worm.3
+#	title = "zro_worm.3.name"
+#	desc = "zro_worm.3.desc"
+#	picture = GFX_evt_cold_barren
+#	show_sound = event_scanner
+	is_triggered_only = yes
+	location = from
+	hide_window = yes
+
+	#pre_triggers = { 
+	#	has_owner = no
+	#}
+
+	#trigger = {
+	#	has_planet_flag = zro_worm_terraforming_flag
+	#}
+
+	#mean_time_to_happen = {
+	#	days = 1
+	#}
+
+	immediate = {
+	remove_planet_flag = zro_worm_terraforming_flag
+	remove_modifier = planet_zro_worm_terraforming
+	#owner = { country_event = { id = zro_worm.4 days = -1 } }
+	if = {
+	 		limit = {
+	 		NOT = { is_planet_class = pc_desert }
+	 		}
+	change_pc = pc_desert
+	reset_planet = yes
+	fire_on_action = { on_action = on_terraforming_complete }
+	}
+	add_deposit = d_zro_worm_colony
+	owner = {
+	if = {
+		limit = {
+			is_ai = yes
+			}
+		remove_country_flag = zro_worm_ai_terraforming_flag
+		}
+		}
+	}
+}
+
+country_event = {
+	id = zro_worm.4
+	title = "zro_worm.3.name"
+	desc = "zro_worm.3.desc"
+	picture = GFX_evt_cold_barren
+	show_sound = event_scanner
+	is_triggered_only = yes
+	location = from
+
+	option = {
+		name = REMARKABLE
+		}
+}
+
+
+########################
+
+fleet_event = {
+	id = zro_worm.5
+	title = zro_worm.5.name
+	desc = zro_worm.5.desc
+	picture = GFX_evt_desert
+	show_sound = event_default
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+		from = { set_site_progress_locked = yes }
+	}
+
+	after = {
+		from = { set_site_progress_locked = no }
+	}
+
+	option = {
+		name = OK
+		owner = {
+			add_monthly_resource_mult = {
+				resource = society_research
+				value = @tier4researchreward
+				min = @tier4researchmin
+				max = @tier4researchmax
+			}
+		}
+	}
+}
+
+fleet_event = {
+	id = zro_worm.6
+	title = zro_worm.6.name
+	desc = zro_worm.6.desc
+	picture = GFX_evt_underwater_ruins
+	show_sound = event_default
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+		from = { set_site_progress_locked = yes }
+	}
+
+	after = {
+		from = { set_site_progress_locked = no }
+	}
+
+	option = {
+		name = INTERESTING
+		custom_tooltip = zro_worm.6.custom_tooltip
+		owner = {
+		give_technology = { tech = tech_psionic_theory message = yes }
+		set_country_flag = zro_archealogy_worm_flag
+		}
+	}
+}
+
+######
+
+country_event = {
+	id = zro_worm.7
+	title = "zro_worm.7.name"
+	desc = "zro_worm.7.desc"
+	picture = GFX_evt_landing_ship
+	show_sound = event_ship_bridge
+	#is_triggered_only = yes
+	#hide_window = yes 
+
+	pre_triggers = { 
+		has_owner = yes
+	}
+
+	trigger = {
+		has_origin = origin_zro_worm
+		any_planet_within_border = {
+		is_planet_class = pc_desert
+		#planet_scope = { is_capital_system = yes }
+		has_deposit = d_zro_worm_colony
+		num_pops >= 15
+		is_colony = yes
+		}
+		NOT = { has_country_flag = zro_worm_colony_chain_occured1 }
+	}
+
+	mean_time_to_happen = {
+		days = 900
+	}
+
+	immediate = {
+		random_planet_within_border = {
+			limit = {
+				is_planet_class = pc_desert
+				has_deposit = d_zro_worm_colony
+				#is_capital_system = yes
+				num_pops >= 15
+				is_colony = yes
+			}
+			save_event_target_as = zro_worm_colony_arc
+		}
+	}
+	location = event_target:zro_worm_colony_arc
+	option = {
+	 name = INTERESTING
+	 set_country_flag = zro_worm_colony_chain_occured1
+	  event_target:zro_worm_colony_arc = {
+		create_archaeological_site = zro_worm_2_digsite
+		set_planet_flag = zro_worm_colony_arc_planet_flag
+	  }
+	}
+}
+
+fleet_event = {
+	id = zro_worm.8
+	title = zro_worm.8.name
+	desc = zro_worm.8.desc
+	picture = GFX_evt_desert
+	show_sound = event_default
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+		from = { set_site_progress_locked = yes }
+	}
+
+	after = {
+		from = { set_site_progress_locked = no }
+	}
+
+	option = {
+		name = zro_worm.8.a
+		owner = {
+		#small_artifact_reward = yes
+			add_resource = { exotic_gases = 5 }
+		}
+	}
+}
+
+fleet_event = {
+	id = zro_worm.9
+	title = zro_worm.9.name
+	desc = zro_worm.9.desc
+	picture = GFX_evt_desert
+	show_sound = event_default
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+		from = { set_site_progress_locked = yes }
+	}
+
+	after = {
+		from = { set_site_progress_locked = no }
+	}
+
+	option = {
+		name = zro_worm.9.a
+		owner = {
+		add_monthly_resource_mult = {
+				resource = unity
+				value = 120
+				min = 999
+				max = 3999
+			}
+		}
+	}
+}
+
+fleet_event = {
+	id = zro_worm.10
+	title = zro_worm.10.name
+	desc = zro_worm.10.desc
+	picture = GFX_evt_desert
+	show_sound = event_default
+	location = from
+
+	archaeology = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+		from = { set_site_progress_locked = yes }
+	}
+
+	after = {
+		from = { set_site_progress_locked = no }
+	}
+
+	option = {
+	name = OK
+	fromfrom.planet = {
+		solar_system = {
+                every_system_planet = {
+                	limit = {
+                	has_deposit = d_zro_worm_colony
+                	}
+                	remove_deposit = d_zro_worm_colony
+					add_deposit = d_zro_worm_home
+					}
+				}
+				}
+	owner = {
+	set_country_flag = zro_worm_end_flag
+		add_modifier = {
+				modifier = lost_moment_memento
+				days = -1
+			}
+	}
+	#custom_tooltip = zro_worm.10.custom_tooltip
+	}
+}
+
+country_event = { #So that the AI actually terraforms
+	id = zro_worm.11
+	hide_window = yes
+
+mean_time_to_happen = { days = 900 }
+
+	trigger = {
+		has_origin = origin_zro_worm
+		is_ai = yes
+		has_country_flag = zro_archealogy_worm_flag
+		NOT = { has_country_flag = zro_worm_ai_terraforming_flag }
+		any_planet_within_border = {
+		NOT = { is_planet_class = pc_desert }
+			OR = {
+				has_modifier = terraforming_candidate
+				is_colonizable = yes
+				is_colony = yes
+				}
+		}
+	}
+
+	immediate = {
+	set_country_flag = zro_worm_ai_terraforming_flag
+	random_planet_within_border = {
+		limit = {
+			NOT = { has_planet_flag = zro_worm_terraforming_flag }
+			is_star = no
+			is_artificial = no
+			is_ringworld = no
+			NOT = { has_deposit = d_zro_worm_colony}
+			NOT = { has_deposit = d_zro_worm_home}
+			NOT = { is_planet_class = pc_gaia }
+			NOT = { is_planet_class = pc_shielded }
+			NOT = { is_planet_class = pc_machine }
+			NOT = { is_planet_class = pc_ai }
+			NOT = { is_planet_class = pc_city }
+			NOT = { is_planet_class = pc_relic }
+			NOT = { is_planet_class = pc_desert }
+			OR = {
+				has_modifier = terraforming_candidate
+				is_colonizable = yes
+				is_colony = yes
+				}
+			}
+	 	add_modifier = { modifier = "planet_zro_worm_terraforming" }
+	 	remove_modifier = terraforming_candidate
+		set_planet_flag = zro_worm_terraforming_flag
+		planet_event = { id = zro_worm.3 days = 1800 }
+			}
+		}
+	}
