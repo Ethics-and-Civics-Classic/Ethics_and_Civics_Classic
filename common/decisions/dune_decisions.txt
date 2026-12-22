@@ -1,0 +1,239 @@
+##########################################################################
+# Decisions
+##########################################################################
+decision_sandtrout_planting_terraform = {
+	sound = event_administrative_work
+	icon = decision_consecrated_worlds
+	resources = {
+		category = decisions
+		cost = {
+		trigger = {
+				has_modifier = terraforming_candidate
+				is_colonizable = no
+			}
+			sr_zro = 100
+			energy = 2000
+			influence = 50
+		}
+		cost = {
+		trigger = {
+				OR = { 
+					is_colonizable = yes
+					is_colony = yes
+				}
+				NOT = { is_planet_class = pc_desert }
+			}
+			sr_zro = 100
+			energy = 1500
+			influence = 50
+		}
+		cost = {
+		trigger = {
+				OR = {
+					is_colonizable = yes
+					is_colony = yes
+				}
+				is_planet_class = pc_desert
+			}
+			sr_zro = 50
+			energy = 1000
+			influence = 50
+		}
+		cost = {
+			trigger = {
+				is_colony = yes
+			}
+			influence = 50
+		}
+	}
+
+	potential = {
+		exists = space_owner
+		exists = from
+		space_owner = { is_same_value = from }
+		space_owner = {
+			has_country_flag = zro_archealogy_worm_flag
+		}
+		NOT = { has_planet_flag = zro_worm_terraforming_flag }
+		is_star = no
+		is_artificial = no
+		is_ringworld = no
+		NOT = { has_deposit = d_zro_worm_colony}
+		NOT = { has_deposit = d_zro_worm_home}
+		NOT = { is_planet_class = pc_gaia }
+		NOT = { is_planet_class = pc_shielded }
+		NOT = { is_planet_class = pc_machine }
+		NOT = { is_planet_class = pc_ai }
+		NOT = { is_planet_class = pc_city }
+		NOT = { is_planet_class = pc_relic }
+		NOT = { is_planet_class = pc_desert }
+		OR = {
+			has_modifier = terraforming_candidate
+			is_colonizable = yes
+			is_colony = yes
+		}
+		#NOR = {
+		#	has_planet_flag = consecrated@from
+		#	has_modifier = consecrated_quality_1
+		#	has_modifier = consecrated_quality_2
+		#	has_modifier = consecrated_quality_3
+		#	has_modifier = consecrated_quality_4
+		#}
+	}
+
+
+	effect = {
+		if = {
+			limit = {
+				OR = {
+					is_colonizable = yes
+					is_colony = yes
+				}
+			}
+			add_modifier = { modifier = "planet_zro_worm_terraforming" days = 1800 }
+		}
+		if = {
+			limit = {
+				is_colonizable = no
+				is_colony = no
+			}
+			add_modifier = { modifier = "planet_zro_worm_terraforming" }
+			remove_modifier = terraforming_candidate
+		}
+		set_planet_flag = zro_worm_terraforming_flag
+		custom_tooltip = zro_worm.terraform_tooltip
+		ROOT = {
+			hidden_effect = {
+				planet_event = { id = zro_worm.3 days = 1800 }
+			}
+		}
+		if = {
+			limit = {
+			NOT = { is_planet_class = pc_desert }
+			}
+		ROOT = {
+			hidden_effect = {
+				planet_event = { id = terra.5 days = 1 }
+			}
+		}
+		}
+		hidden_effect = {
+			space_owner = { country_event = { id = zro_worm.4 days = 1800 } }
+		}
+	}
+
+	ai_weight = {
+		weight = 100
+	}
+}
+################
+decision_planet_luxuries_boost_zro = {
+	owned_planets_only = yes
+	sound = event_administrative_work
+	icon = decision_luxuries
+
+	resources = {
+		category = decisions
+		cost = {
+			trigger = {
+				pop_amount >= 1000
+			}
+			sr_zro = 25
+		}
+		cost = {
+			trigger = {
+				pop_amount >= 1000
+				pop_amount < 2000
+			}
+			sr_zro = 50
+		}
+		cost = {
+			trigger = {
+				pop_amount >= 2000
+				pop_amount < 3000
+			}
+			sr_zro = 100
+		}
+		cost = {
+			trigger = {
+				pop_amount >= 3000
+				pop_amount < 4000
+			}
+			sr_zro = 200
+		}
+		cost = {
+			trigger = {
+				pop_amount >= 4000
+			}
+			sr_zro = 250
+		}
+#		cost = {
+#			trigger = {
+#				pop_amount >= 50
+#				pop_amount < 60
+#			}
+#			sr_zro = 460
+#		}
+#		cost = {
+#			trigger = {
+#				pop_amount >= 60
+#				pop_amount < 70
+#			}
+#			sr_zro = 535
+#		}
+#		cost = {
+#			trigger = {
+#				pop_amount >= 70
+#				pop_amount < 85
+#			}
+#			sr_zro = 610
+#		}
+#		cost = {
+#			trigger = {
+#				pop_amount >= 85
+#				pop_amount < 100
+#			}
+#			sr_zro = 685
+#		}
+#		cost = {
+#			trigger = {
+#				pop_amount >= 100
+#			}
+#			sr_zro = 760
+#		}
+	}
+
+	potential = {
+		always = no
+		owner = { 
+			has_origin = origin_zro_worm
+		}
+	}
+
+	allow = {
+		NOT = { has_modifier = planet_luxuries_boost_zro }
+	}
+
+	effect = {
+		add_modifier = { modifier = "planet_luxuries_boost_zro" days = 3600 }
+	}
+
+	#description = zro_provision_effect
+
+
+	ai_weight = {
+		weight = 1000
+		modifier = {
+			factor = 10
+			owner = { has_origin = origin_zro_worm }
+		}
+		modifier = {
+			factor = 5
+			happiness_planet < 55
+		}
+		modifier = {
+			factor = 2
+			years_passed < 20
+		}
+	}
+}

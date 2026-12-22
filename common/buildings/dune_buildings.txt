@@ -1,0 +1,174 @@
+building_zro_dispensery = {
+	base_buildtime = @b2_time
+	icon = building_autocurating_vault
+	base_cap_amount = 1
+
+	category = government
+	
+	building_sets = {
+		government
+		urban
+	}
+
+	potential = {
+		#MADE UPKEEP IN THE TRAIT, NO LONGER NEEDED#	#Removed the trait upkeep for better compatibility
+		####
+		exists = owner
+		planet = {
+			any_owned_pop = { pop_has_trait = trait_desertic }
+			NOT = { has_modifier = slave_colony }
+		}
+		owner = {
+		 OR = {
+			AND = {
+				has_country_flag = zro_worm_end_flag
+				has_origin = origin_zro_worm
+			}
+			AND = {
+				NOT = { has_origin = origin_zro_worm }
+			}
+		 }
+		}
+	}
+
+	allow = {
+		has_major_upgraded_capital = yes
+	}
+
+	destroy_trigger = {
+		NOT = { exists = owner }
+	}
+
+	planet_modifier = {
+		planet_housing_add = 300
+		planet_amenities_add = 500
+		job_sandtrout_caretaker_add = 1
+		#job_administrator_add = +1
+	}
+
+	triggered_planet_modifier = {
+		potential = {
+			exists = owner
+			owner = {
+				has_active_tradition = tr_domination_imperious_architecture
+			}
+		}
+		modifier = {
+			planet_housing_add = 100
+		}
+	}
+
+	resources = {
+		category = planet_buildings
+		cost = {
+			minerals = @b1_minerals
+			sr_zro = 100
+		}
+		upkeep = {
+			energy = 4
+			sr_zro = 3
+		}
+	}
+
+	triggered_desc = {
+		text = zro_dispensery_effect_desc
+	}
+}
+##########################
+building_zro_refinery = {
+	base_buildtime = @b2_time
+	icon = building_maintenance_depot
+	base_cap_amount = 1
+
+	category = manufacturing
+	
+	building_sets = {
+		industrial
+		factory
+		foundry
+	}
+
+	potential = {
+		NOT = { has_modifier = resort_colony }
+		NOT = { has_modifier = slave_colony }
+		#building_basic_income_check = yes
+	}
+
+	allow = {
+		has_upgraded_capital = yes
+	}
+
+	destroy_trigger = {
+		free_building_slots = 0
+		exists = owner
+		owner = {
+			is_ai = yes
+			has_monthly_income = {
+				resource = exotic_gases
+				value > 16
+			}
+		}
+	}
+	prerequisites = {
+		"tech_exotic_gases"
+		"tech_mine_zro"
+	}
+	planet_modifier = {
+		planet_refiners_produces_mult = 0.1
+	}
+
+	triggered_planet_modifier = {
+		potential = {
+			exists = owner
+			owner = { is_gestalt = no }
+		}
+		modifier = {
+			job_gas_refiner_add = 2
+		}
+	}
+
+	triggered_planet_modifier = {
+		potential = {
+			exists = owner
+			owner = { is_gestalt = yes }
+		}
+		modifier = {
+			job_gas_refiner_drone_add = 2
+		}
+	}
+
+	resources = {
+		category = planet_buildings
+		cost = {
+			minerals = 550
+			sr_zro = 150
+		}
+		upkeep = {
+			energy = 6
+			sr_zro = 1
+		}
+	}
+
+	triggered_desc = {
+		trigger = {
+			exists = owner
+			owner = { is_gestalt = no }
+		}
+		text = job_gas_refiner_effect_desc
+	}
+
+	triggered_desc = {
+		trigger = {
+			exists = owner
+			owner = { is_gestalt = yes }
+		}
+		text = job_gas_refiner_drone_effect_desc
+	}
+
+	ai_resource_production = {
+		exotic_gases = 1
+		trigger = {
+			always = yes
+		}
+	}
+}
